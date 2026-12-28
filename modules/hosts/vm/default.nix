@@ -1,7 +1,7 @@
 { inputs, config, ... }:
 let
   m = config.flake.modules.nixos;
-  base = config.nixos.base;
+  inherit (config.nixos) base;
 in
 {
   flake.nixosConfigurations.vm = inputs.nixpkgs.lib.nixosSystem {
@@ -57,7 +57,6 @@ in
 
       # --- VM Kernel & Graphics (VirtIO GPU + VirGL, standard kernel for fast VM builds) ---
       boot.kernelPackages = lib.mkForce pkgs.linuxPackages;
-      services.scx-loader.enable = lib.mkForce false;
       zramSwap.enable = lib.mkForce false;
 
       hardware.graphics = {
@@ -65,8 +64,11 @@ in
         enable32Bit = true;
       };
 
-      services.qemuGuest.enable = true;
-      services.spice-vdagentd.enable = true;
+      services = {
+        scx-loader.enable = lib.mkForce false;
+        qemuGuest.enable = true;
+        spice-vdagentd.enable = true;
+      };
 
       environment.sessionVariables = {
         WLR_NO_HARDWARE_CURSORS = "1";

@@ -3,7 +3,7 @@
   flake.modules.nixos.umbriel =
     { pkgs, ... }:
     let
-      system = pkgs.stdenv.hostPlatform.system;
+      inherit (pkgs.stdenv.hostPlatform) system;
       umbrielPortal = inputs.xdg-desktop-portal-umbriel.packages.${system}.default;
       noctaliaPkg = inputs.noctalia.packages.${system}.default;
       luciolePkg = inputs.luciole.packages.${system}.default;
@@ -55,9 +55,11 @@
       };
 
       # GVfs & udisks2 for Luciole trash, mounts, and removable drives
-      services.gvfs.enable = true;
-      services.udisks2.enable = true;
-      services.tumbler.enable = true;
+      services = {
+        gvfs.enable = true;
+        udisks2.enable = true;
+        tumbler.enable = true;
+      };
 
       # D-Bus & Wayland helpers expected in a DE-less session
       programs.dconf.enable = true;

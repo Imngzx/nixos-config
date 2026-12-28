@@ -1,7 +1,7 @@
 { inputs, config, ... }:
 let
   m = config.flake.modules.nixos;
-  base = config.nixos.base;
+  inherit (config.nixos) base;
 in
 {
   flake.nixosConfigurations.tuf-a16 = inputs.nixpkgs.lib.nixosSystem {

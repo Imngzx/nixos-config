@@ -52,43 +52,45 @@
         ln -s ${self.sourceInfo.outPath} $out/src
       '';
 
-      # --- Modern NixOS CLI Helper (`nh os switch`, `nh clean`) ---
-      programs.nh = {
-        enable = true;
-        flake = config.machine.flakePath;
-        clean = {
+      programs = {
+        # --- Modern NixOS CLI Helper (`nh os switch`, `nh clean`) ---
+        nh = {
           enable = true;
-          extraArgs = "--keep-since 7d --keep 5";
+          flake = config.machine.flakePath;
+          clean = {
+            enable = true;
+            extraArgs = "--keep-since 7d --keep 5";
+          };
         };
-      };
 
-      # --- Run unpatched Linux binaries (AppImages, bob, uv, bun, games) ---
-      programs.nix-ld = {
-        enable = true;
-        libraries = with pkgs; [
-          stdenv.cc.cc
-          zlib
-          zstd
-          openssl
-          curl
-          glib
-          libxcrypt-legacy
-          libx11
-          libxcursor
-          libxi
-          libxrandr
-          libGL
-          vulkan-loader
-          wayland
-          libxkbcommon
-        ];
-      };
+        # --- Run unpatched Linux binaries (AppImages, bob, uv, bun, games) ---
+        nix-ld = {
+          enable = true;
+          libraries = with pkgs; [
+            stdenv.cc.cc
+            zlib
+            zstd
+            openssl
+            curl
+            glib
+            libxcrypt-legacy
+            libx11
+            libxcursor
+            libxi
+            libxrandr
+            libGL
+            vulkan-loader
+            wayland
+            libxkbcommon
+          ];
+        };
 
-      # --- Fast package lookup (`comma` -> `, <cmd>`) & direnv ---
-      programs.nix-index-database.comma.enable = true;
-      programs.direnv = {
-        enable = true;
-        nix-direnv.enable = true;
+        # --- Fast package lookup (`comma` -> `, <cmd>`) & direnv ---
+        nix-index-database.comma.enable = true;
+        direnv = {
+          enable = true;
+          nix-direnv.enable = true;
+        };
       };
 
       environment.systemPackages = [

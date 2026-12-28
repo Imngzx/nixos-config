@@ -5,7 +5,7 @@
   flake.modules.nixos.core-users =
     { config, pkgs, ... }:
     let
-      username = config.machine.username;
+      inherit (config.machine) username;
       avatar = self + "/assets/avatar.jpg";
       accountsUserConfig = pkgs.writeText "accountsservice-${username}" ''
         [User]
