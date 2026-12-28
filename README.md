@@ -1,7 +1,7 @@
 # nixos-tuf-a16
 
 > [!WARNING]
-> **Still in alpha mode** — untested on target hardware until the ASUS TUF A16 (`FA608UM`) arrives (`hardware-configuration.nix` and GPU PCI bus IDs still need first-boot verification).
+> **Still in alpha mode** — untested on target hardware until the ASUS TUF A16 (`FA608UM`) arrives (`_hardware-configuration.nix` and GPU PCI bus IDs still need first-boot verification).
 
 Modular, bleeding-edge NixOS flake for the **ASUS TUF Gaming A16 (2025) `FA608UM`** (AMD Ryzen 7 260 Zen 4 + Radeon 780M + NVIDIA RTX 5060 Laptop GPU).
 
@@ -18,7 +18,7 @@ Built as a **standalone system-level NixOS config**, kept completely separate fr
   - `greetd` + `noctalia-greeter` + `gnome-keyring` PAM auto-unlock
   - `umbriel` + `xdg-desktop-portal-umbriel` + `noctalia` v5 + **`luciole`** (main file manager & FileChooser)
   - `neovim` (nightly), `yazi`, `ghostty`, `sonora` (nightly), `zvm`
-- **Hardware & Power (`hosts/tuf-a16/`):**
+- **Hardware & Power (`modules/hosts/tuf-a16/`):**
   - `nvidia-open` (Blackwell) + `cardwire` (eBPF + `bpf` LSM) for `D3cold` sleep; `nvidia-powerd` kept opt-in (`false`).
   - `power-profiles-daemon` + `asusd` (profile auto-switching disabled in `asusd.ron`, battery limit 80%) + `gamemode` 4.2 GHz `cpu-freq-cap` helper.
   - Intel AX210 (`iwlwifi power_save=0`, `iwlmvm power_scheme=1`, NetworkManager `wifi.powersave = false`).
@@ -27,17 +27,19 @@ Built as a **standalone system-level NixOS config**, kept completely separate fr
 ## Repository Layout
 
 ```text
-flake.nix                              # Flake-parts entry point & inputs
-hosts/tuf-a16/
-  default.nix                          # Host composition
-  hardware-configuration.nix           # Placeholder — replace via nixos-generate-config
-  gpu.nix                              # AMD 780M + NVIDIA RTX 5060 (nvidia-open) + cardwire
-  asus-and-power.nix                   # PPD + asusd + asusctl + cpu-freq-cap sudoers
-  wifi.nix                             # Intel AX210 max-power config
+flake.nix                              # Dendritic flake-parts + import-tree entry point & inputs
 modules/
-  core/                                # nix, boot, cachyos-optimizations, networking, security, audio, users
-  desktop/                             # greeter, umbriel, input, theming, fonts
-  software/                            # terminals, cli, apps, gaming, dev
+  flake/                               # flake-parts.flakeModules.modules, systems, formatter
+  core/                                # base (`nixos.base`), _machine-options, nix, boot, cachyos-optimizations, networking, security, audio, users
+  desktop/                             # flake.modules.nixos.{greeter,umbriel,input,theming,fonts}
+  software/                            # flake.modules.nixos.{terminals,cli,apps,gaming,dev}
+  hosts/tuf-a16/
+    default.nix                        # Host composition (`nixosConfigurations.tuf-a16` + `machine.*` identity)
+    hardware.nix                       # Imports _hardware-configuration.nix into host-tuf-a16
+    _hardware-configuration.nix        # Placeholder — replace via nixos-generate-config
+    gpu.nix                            # AMD 780M + NVIDIA RTX 5060 (nvidia-open) + cardwire
+    asus-and-power.nix                 # PPD + asusd + asusctl + cpu-freq-cap sudoers
+    wifi.nix                           # Intel AX210 max-power config
 ```
 
 ## Notes on `cachyos-hello` & Zen 4 Apps
@@ -53,10 +55,10 @@ modules/
 
    ```bash
    cd ~/nixos-config
-   nixos-generate-config --show-hardware-config > hosts/tuf-a16/hardware-configuration.nix
+   nixos-generate-config --show-hardware-config > modules/hosts/tuf-a16/_hardware-configuration.nix
    ```
 
-2. **Verify GPU PCI bus IDs** (`lspci -d ::03xx`, convert hex to decimal) and update `amdgpuBusId` / `nvidiaBusId` in `hosts/tuf-a16/gpu.nix` if they differ.
+2. **Verify GPU PCI bus IDs** (`lspci -d ::03xx`, convert hex to decimal) and update `amdgpuBusId` / `nvidiaBusId` in `modules/hosts/tuf-a16/gpu.nix` if they differ.
 
 3. **Build & switch:**
 

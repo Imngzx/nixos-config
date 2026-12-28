@@ -1,6 +1,6 @@
 # nixos-config — AI Development & Maintenance Guidelines
 
-> **Purpose:** Hard rules for maintaining this modular NixOS flake. Read this, then read `flake.nix`, `hosts/<host>/default.nix`, and the target module — the Nix source is the single source of truth.
+> **Purpose:** Hard rules for maintaining this dendritic `flake-parts` NixOS flake. Read this, then read `flake.nix`, `modules/hosts/<host>/default.nix`, and the target aspect module — the Nix source is the single source of truth.
 
 ---
 
@@ -8,9 +8,10 @@
 
 - **System-level only.** This repo manages NixOS system packages, kernel, hardware, services, portals, and greeter.
 - **User dotfiles stay in `~/dian.files` (`dotter`).** Do NOT merge `~/.config/*` files into this repo, do NOT add Home Manager / `hjem` / systemd git-clone bootstraps unless explicitly requested, and do NOT run `~/dian.files/scripts/install-system.sh` on NixOS.
-- **Strict host/module separation:**
-  - `modules/{core,desktop,software}/` MUST stay 100% host-agnostic (no hostname, no GPU bus IDs, no ASUS-only or Wi-Fi-card-only tweaks).
-  - `hosts/<host>/` owns all machine-specific hardware (`hardware-configuration.nix`, `gpu.nix`, `asus-and-power.nix`, `wifi.nix`, hostname, kernel override, `stateVersion`).
+- **Strict host/module separation (dendritic `flake-parts` + `import-tree`):**
+  - Every `.nix` file under `modules/` (except files/dirs prefixed with `_`) is auto-imported as a `flake-parts` module via `import-tree`.
+  - `modules/{core,desktop,software}/` MUST stay 100% host-agnostic (no hostname, no GPU bus IDs, no ASUS-only or Wi-Fi-card-only tweaks). Core modules contribute to `nixos.base`; desktop/software modules declare `flake.modules.nixos.<aspect>`.
+  - `modules/hosts/<host>/` owns all machine-specific hardware (`_hardware-configuration.nix`, `hardware.nix`, `gpu.nix`, `asus-and-power.nix`, `wifi.nix`), typed `machine.*` identity, kernel override, and `flake.nixosConfigurations.<host>`.
 
 ## 2. Flake & Binary Cache Rules
 
