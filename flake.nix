@@ -16,10 +16,7 @@
     luciole.url = "github:noctalia-dev/luciole/cachix";
 
     # --- Bleeding-Edge Apps (NO nixpkgs.follows where upstream Cachix is used) ---
-    neovim-nightly-overlay = {
-      url = "github:nix-community/neovim-nightly-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
     sonora.url = "github:sonorahq/sonora/nightly";
     helium = {
       url = "github:oxcl/nix-flake-helium-browser";

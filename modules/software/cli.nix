@@ -6,14 +6,10 @@
 {
   # ============================================================================
   # CLI & Dotfile Stack (mirrors dian.files `cli` group + shared/packages.md)
-  #   - Neovim Nightly (neovim-nightly-overlay)
+  #   - Neovim Nightly (direct flake package for nix-community.cachix.org hits)
   #   - Yazi (nixos-unstable)
   #   - Dotter (to deploy ~/dian.files user configs)
   # ============================================================================
-
-  nixpkgs.overlays = [
-    inputs.neovim-nightly-overlay.overlays.default
-  ];
 
   programs.git = {
     enable = true;
@@ -30,7 +26,7 @@
 
   environment.systemPackages = with pkgs; [
     # Bleeding-edge editor & file manager
-    neovim # Provided by neovim-nightly-overlay
+    inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default
     yazi
 
     # Shell & navigation
