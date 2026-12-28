@@ -113,11 +113,11 @@
     }
   ];
 
-  # --- 7. Ananicy-cpp with CachyOS Process Priority Rules ---
+  # --- 7. Ananicy-cpp with Bleeding-Edge CachyOS Rules (Chaotic-Nyx) ---
   services.ananicy = {
     enable = true;
     package = pkgs.ananicy-cpp;
-    rulesProvider = pkgs.ananicy-rules-cachyos;
+    rulesProvider = pkgs.ananicy-rules-cachyos_git;
   };
 
   # --- 8. sched_ext Userspace Scheduler (`scx_cake` via scx-loader) ---
