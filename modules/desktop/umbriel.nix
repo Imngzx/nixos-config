@@ -32,6 +32,7 @@ in
     enable = true;
     extraPortals = [
       umbrielPortal
+      luciolePkg
       pkgs.xdg-desktop-portal-gtk
     ];
     config.umbriel = {
@@ -39,7 +40,10 @@ in
         "umbriel"
         "gtk"
       ];
-      "org.freedesktop.impl.portal.FileChooser" = [ "umbriel" ];
+      "org.freedesktop.impl.portal.FileChooser" = [
+        "luciole"
+        "gtk"
+      ];
     };
   };
 
