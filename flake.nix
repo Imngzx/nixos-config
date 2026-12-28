@@ -1,25 +1,8 @@
 {
-  description = "Modular NixOS configuration for ASUS TUF Gaming A16 (FA608UM) — CachyOS Zen4 kernel + Umbriel + Noctalia v5";
-
-  nixConfig = {
-    extra-substituters = [
-      "https://cache.nixos.org"
-      "https://nix-community.cachix.org"
-      "https://noctalia.cachix.org"
-      "https://sonora.cachix.org"
-      "https://yazi.cachix.org"
-    ];
-    extra-trusted-public-keys = [
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWp0xNFQsBRglJzxWPp3dkU4="
-      "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q="
-      "yazi.cachix.org-1:Dcdz63NZKfvUCbDGngQDAZq6kOroIrFoyO064uvLh8k="
-    ];
-  };
+  description = "Modular NixOS configuration for ASUS TUF Gaming A16 (FA608UM) — CachyOS kernel + Umbriel + Noctalia v5";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     flake-parts.url = "github:hercules-ci/flake-parts";
 
     # --- Chaotic-Nyx (CachyOS kernel + public binary cache) ---
