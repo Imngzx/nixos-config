@@ -8,8 +8,6 @@
       "https://noctalia.cachix.org"
       "https://sonora.cachix.org"
       "https://yazi.cachix.org"
-      "https://cache.lantian.pub/lantian"
-      "https://cache.xinux.uz"
     ];
     extra-trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
@@ -17,8 +15,6 @@
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWp0xNFQsBRglJzxWPp3dkU4="
       "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q="
       "yazi.cachix.org-1:Dcdz63NZKfvUCbDGngQDAZq6kOroIrFoyO064uvLh8k="
-      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
-      "cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0="
     ];
   };
 
@@ -26,8 +22,8 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
 
-    # --- CachyOS Zen4 Kernel (DO NOT add nixpkgs.follows or binary cache misses!) ---
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    # --- Chaotic-Nyx (CachyOS kernel + public binary cache) ---
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
     # --- Noctalia / Umbriel DE-less Wayland Stack (NO nixpkgs.follows for Cachix hits) ---
     umbriel.url = "github:noctalia-dev/umbriel/cachix";

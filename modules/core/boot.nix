@@ -5,12 +5,12 @@
   ...
 }:
 {
-  nixpkgs.overlays = [
-    inputs.nix-cachyos-kernel.overlays.pinned
+  imports = [
+    inputs.chaotic.nixosModules.default
   ];
 
-  # Default CachyOS kernel (individual hosts override with CPU-tier variant, e.g. zen4)
-  boot.kernelPackages = lib.mkDefault pkgs.cachyosKernels.linuxPackages-cachyos-latest;
+  # Default CachyOS kernel from Chaotic-Nyx (auto-configures Chaotic binary cache)
+  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_cachyos;
 
   # --- Bootloader: systemd-boot, no Plymouth (clean verbose raw terminal boot) ---
   boot.loader = {
