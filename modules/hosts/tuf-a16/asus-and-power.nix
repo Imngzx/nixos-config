@@ -80,23 +80,28 @@
 
       # --- 2. asusd (ASUS-only controls: battery limit, Aura RGB, fan curves, TDP) ---
       # Disable asusd's own profile auto-switching so it never races with PPD.
+      # Schema matches OpenGamingCollective/asusctl 6.5.0 (`asusd/src/config.rs`).
       services.asusd = {
         enable = true;
         asusdConfig.text = ''
           (
               charge_control_end_threshold: 80,
-              panel_od: false,
+              base_charge_control_end_threshold: 80,
               disable_nvidia_powerd_on_battery: true,
               ac_command: "",
               bat_command: "",
-              platform_policy_linked_epp: false,
-              platform_policy_on_battery: Quiet,
-              change_platform_policy_on_battery: false,
-              platform_policy_on_ac: Balanced,
-              change_platform_policy_on_ac: false,
+              platform_profile_linked_epp: false,
+              platform_profile_on_battery: Quiet,
+              change_platform_profile_on_battery: false,
+              platform_profile_on_ac: Balanced,
+              change_platform_profile_on_ac: false,
               profile_quiet_epp: Power,
               profile_balanced_epp: BalancePower,
+              profile_custom_epp: Performance,
               profile_performance_epp: Performance,
+              ac_profile_tunings: {},
+              dc_profile_tunings: {},
+              armoury_settings: {},
           )
         '';
       };
