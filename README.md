@@ -1,0 +1,65 @@
+# nixos-tuf-a16
+
+Modular, bleeding-edge NixOS flake for the **ASUS TUF Gaming A16 (2025) `FA608UM`** (AMD Ryzen 7 260 Zen 4 + Radeon 780M + NVIDIA RTX 5060 Laptop GPU).
+
+Built as a **standalone system-level NixOS config**, kept completely separate from **`~/dian.files`** (which continues to manage user-level dotfiles via `dotter`, excluding `rex`, `herdr`, and `herdr-app`).
+
+## Highlights
+
+- **Engine & CLI:** `Lix` + `nh` (`nh os switch` / `nh clean`) + `iets` + `nix-ld` + `comma` (`nix-index-database`) + `direnv`/`nix-direnv`.
+- **Source Safety Net:** Every generation pins its exact flake source at `/run/current-system/src`.
+- **Kernel & CachyOS Stack:**
+  - `xddxdd/nix-cachyos-kernel` (`linuxPackages-cachyos-latest-zen4` — prebuilt Zen 4 CachyOS kernel with mainline `asus-armoury` 6.19+ & `sched_ext`).
+  - Declarative CachyOS optimizations in `modules/core/cachyos-optimizations.nix` (`sysctl`, `zramSwap` zstd, THP, udev I/O schedulers, `ananicy-cpp` + `ananicy-rules-cachyos`, `scx_lavd`, `logind` `UserStopDelaySec=0`).
+- **DE-less Wayland Desktop (No KDE — Bleeding-Edge Flakes + Cachix):**
+  - `greetd` + `noctalia-greeter` + `gnome-keyring` PAM auto-unlock
+  - `umbriel` + `xdg-desktop-portal-umbriel` + `noctalia` v5 + **`luciole`** (main file manager & FileChooser)
+  - `neovim` (nightly), `yazi`, `ghostty`, `sonora` (nightly), `zvm`
+- **Hardware & Power (`hosts/tuf-a16/`):**
+  - `nvidia-open` (Blackwell) + `cardwire` (eBPF + `bpf` LSM) for `D3cold` sleep; `nvidia-powerd` kept opt-in (`false`).
+  - `power-profiles-daemon` + `asusd` (profile auto-switching disabled in `asusd.ron`, battery limit 80%) + `gamemode` 4.2 GHz `cpu-freq-cap` helper.
+  - Intel AX210 (`iwlwifi power_save=0`, `iwlmvm power_scheme=1`, NetworkManager `wifi.powersave = false`).
+  - `keyd` (mirrors `dian.files` layout + `Fn+F10` touchpad toggle + Copilot key remap) + `fcitx5` (`chinese-addons`, `rime`, `mozc`) + `OpenTabletDriver`.
+
+## Repository Layout
+
+```text
+flake.nix                              # Flake-parts entry point, inputs & Cachix binary caches
+hosts/tuf-a16/
+  default.nix                          # Host composition
+  hardware-configuration.nix           # Placeholder — replace via nixos-generate-config
+  gpu.nix                              # AMD 780M + NVIDIA RTX 5060 (nvidia-open) + cardwire
+  asus-and-power.nix                   # PPD + asusd + asusctl + cpu-freq-cap sudoers
+  wifi.nix                             # Intel AX210 max-power config
+modules/
+  core/                                # nix, boot, cachyos-optimizations, networking, security, audio, users
+  desktop/                             # greeter, umbriel, input, theming, fonts
+  software/                            # terminals, cli, apps, gaming, dev
+```
+
+## Notes on `cachyos-hello` & Zen 4 Apps
+
+- **`cachyos-hello`:** Not included because it is an Arch/`pacman`-specific GUI wizard and has no NixOS port (NixOS manages kernels/packages/tweaks declaratively via this flake).
+- **Zen 4 Optimized Apps:**
+  - The **kernel** (`linuxPackages-cachyos-latest-zen4`) IS Zen 4-optimized and pulled from binary cache (`cache.xinux.uz`).
+  - Setting `nixpkgs.hostPlatform.gcc.arch = "znver4"` globally on NixOS disables `cache.nixos.org` and forces compiling the entire OS from source locally. If you want Zen 4 optimization for specific hot packages later (e.g. `ffmpeg` or `mpv`), override just those packages via an overlay instead of the whole system.
+
+## First-Install Steps on `FA608UM`
+
+1. **Generate real hardware config** on the target laptop:
+   ```bash
+   cd ~/nixos-config
+   nixos-generate-config --show-hardware-config > hosts/tuf-a16/hardware-configuration.nix
+   ```
+2. **Verify GPU PCI bus IDs** (`lspci -d ::03xx`) and update `amdgpuBusId` / `nvidiaBusId` in `hosts/tuf-a16/gpu.nix` if they differ.
+3. **Build & switch** (pass `--accept-flake-config` on the very first run so Cachix & `cache.xinux.uz` are trusted before fetching the CachyOS kernel):
+   ```bash
+   sudo nixos-rebuild switch --flake .#tuf-a16 --accept-flake-config
+   ```
+   After the first switch, use **`nh os switch`** for daily rebuilds.
+4. **Deploy user dotfiles** separately via `~/dian.files` (`dotter deploy`) — remember to create `configs/umbriel/machines/tuf-a16.toml` and set `profile="balanced"` on AC in `battery-mode.sh`.
+5. **First-boot verification:**
+   - `cat /sys/kernel/security/lsm` (confirm `bpf` is present)
+   - `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` (confirm `suspended` / `D3cold`)
+   - `cat /sys/module/iwlwifi/parameters/power_save` (`N`) & `cat /sys/module/iwlmvm/parameters/power_scheme` (`1`)
+   - `ls /sys/class/firmware-attributes/asus-armoury/attributes/`
