@@ -14,6 +14,7 @@
     dedicatedServer.openFirewall = true;
     gamescopeSession.enable = true;
     extraCompatPackages = with pkgs; [
+      proton-cachyos-bin_x86_64_v3
       proton-ge-bin
     ];
   };
