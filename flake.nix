@@ -1,9 +1,13 @@
 {
-  description = "Modular NixOS configuration for ASUS TUF Gaming A16 (FA608UM) — CachyOS kernel + Umbriel + Noctalia v5";
+  description = "Dendritic modular NixOS configuration for ASUS TUF Gaming A16 (FA608UM) — CachyOS kernel + Umbriel + Noctalia v5";
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
-    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    import-tree.url = "github:denful/import-tree";
 
     # --- Chaotic-Nyx (CachyOS kernel + public binary cache) ---
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
@@ -40,27 +44,7 @@
     };
   };
 
-  outputs = inputs @ {
-    self,
-    flake-parts,
-    nixpkgs,
-    ...
-  }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
-      systems = [ "x86_64-linux" ];
-
-      flake = {
-        nixosConfigurations.tuf-a16 = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs self; };
-          modules = [
-            ./hosts/tuf-a16
-          ];
-        };
-      };
-
-      perSystem = { pkgs, ... }: {
-        formatter = pkgs.nixfmt;
-      };
-    };
+  outputs =
+    inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 }

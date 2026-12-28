@@ -1,48 +1,47 @@
 {
-  lib,
-  pkgs,
-  ...
-}:
-{
-  # ============================================================================
-  # Development Toolchains (mirrors shared/packages.md + zvm + Nix LSP/linters)
-  # ============================================================================
+  flake.modules.nixos.dev =
+    { lib, pkgs, ... }:
+    {
+      # ============================================================================
+      # Development Toolchains (mirrors shared/packages.md + zvm + Nix LSP/linters)
+      # ============================================================================
 
-  environment.systemPackages = with pkgs; [
-    # Zig Version Manager (requested)
-    zvm
+      environment.systemPackages = with pkgs; [
+        # Zig Version Manager (requested)
+        zvm
 
-    # Native C/C++/Build toolchains
-    # Give clang lower priority (15 vs gcc's 10) to avoid `bin/cc` & `bin/c++` buildEnv collisions
-    gcc
-    (lib.setPrio 15 clang)
-    gnumake
-    cmake
-    ninja
-    meson
-    pkg-config
-    just
-    gperf
-    ccache
-    llvm
-    lldb
+        # Native C/C++/Build toolchains
+        # Give clang lower priority (15 vs gcc's 10) to avoid `bin/cc` & `bin/c++` buildEnv collisions
+        gcc
+        (lib.setPrio 15 clang)
+        gnumake
+        cmake
+        ninja
+        meson
+        pkg-config
+        just
+        gperf
+        ccache
+        llvm
+        lldb
 
-    # Languages & runtimes
-    go
-    rustup
-    lua-language-server
-    nodejs
-    yarn
-    bun
-    uv
+        # Languages & runtimes
+        go
+        rustup
+        lua-language-server
+        nodejs
+        yarn
+        bun
+        uv
 
-    # Docs / Typesetting
-    tectonic
+        # Docs / Typesetting
+        tectonic
 
-    # Nix development & formatting
-    nixd
-    nixfmt
-    statix
-    deadnix
-  ];
+        # Nix development & formatting
+        nixd
+        nixfmt
+        statix
+        deadnix
+      ];
+    };
 }

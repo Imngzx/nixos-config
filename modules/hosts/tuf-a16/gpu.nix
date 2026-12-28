@@ -1,0 +1,73 @@
+{ inputs, ... }:
+{
+  flake.modules.nixos.host-tuf-a16 =
+    { config, pkgs, ... }:
+    {
+      imports = [
+        inputs.cardwire.nixosModules.default
+      ];
+
+      # ============================================================================
+      # Hybrid Graphics: AMD Radeon 780M (iGPU, primary) + NVIDIA RTX 5060 (Blackwell)
+      # ============================================================================
+
+      # Load amdgpu + nvidia; keep AMD as primary compositor/VA-API GPU so RTX 5060
+      # can sleep in D3cold on battery.
+      services.xserver.videoDrivers = [
+        "amdgpu"
+        "nvidia"
+      ];
+
+      hardware.graphics = {
+        enable = true;
+        enable32Bit = true;
+        extraPackages = with pkgs; [
+          mesa
+          nvidia-vaapi-driver
+        ];
+      };
+
+      hardware.nvidia = {
+        # Open kernel modules are REQUIRED for RTX 50-series (Blackwell)
+        open = true;
+        modesetting.enable = true;
+
+        # Use Chaotic-Nyx's CachyOS-patched & cached NVIDIA driver (620.x+) matching linuxPackages_cachyos
+        package = config.boot.kernelPackages.nvidiaPackages.cachyos;
+
+        # Power management & D3cold runtime PM
+        powerManagement = {
+          enable = true;
+          finegrained = true;
+        };
+
+        # Dynamic Boost (+15W: 100W -> 115W) — OPT-IN ONLY per gpu.md!
+        # Keep disabled until D3cold (`suspended`) is verified on your FA608UM.
+        dynamicBoost.enable = false;
+
+        nvidiaSettings = true;
+
+        # PRIME Offload (verify PCI bus IDs via `lspci` on first boot!)
+        prime = {
+          offload = {
+            enable = true;
+            enableOffloadCmd = true; # Provides `nvidia-offload`
+          };
+          # Verify with `lspci -d ::03xx` on first boot (NOTE: NixOS uses DECIMAL, not hex!
+          # e.g. lspci `c5:00.0` -> `PCI:197:0:0`, `65:00.0` -> `PCI:101:0:0`):
+          amdgpuBusId = "PCI:101:0:0";
+          nvidiaBusId = "PCI:1:0:0";
+        };
+      };
+
+      # --- Cardwire (OGC eBPF + BPF LSM hybrid GPU manager; replaces supergfxctl) ---
+      # Requires `lsm=...,bpf` in boot.kernelParams (configured automatically by cardwire)
+      services.cardwired.enable = true;
+
+      environment.systemPackages = with pkgs; [
+        vulkan-tools
+        mesa-demos
+        nvtop
+      ];
+    };
+}

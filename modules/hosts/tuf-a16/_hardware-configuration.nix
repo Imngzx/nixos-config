@@ -1,5 +1,5 @@
 # PLACEHOLDER — Replace this file with the output of:
-#   nixos-generate-config --show-hardware-config > hosts/tuf-a16/hardware-configuration.nix
+#   nixos-generate-config --show-hardware-config > modules/hosts/tuf-a16/_hardware-configuration.nix
 # when installing on the actual ASUS TUF Gaming A16 (FA608UM).
 {
   config,

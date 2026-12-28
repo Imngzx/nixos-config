@@ -1,43 +1,43 @@
+{ inputs, ... }:
 {
-  inputs,
-  pkgs,
-  ...
-}:
-let
-  system = pkgs.stdenv.hostPlatform.system;
-in
-{
-  imports = [
-    inputs.helium.nixosModules.default
-  ];
+  flake.modules.nixos.apps =
+    { pkgs, ... }:
+    let
+      system = pkgs.stdenv.hostPlatform.system;
+    in
+    {
+      imports = [
+        inputs.helium.nixosModules.default
+      ];
 
-  # ============================================================================
-  # Desktop Applications (DE-less, no KDE — Luciole is the main file manager)
-  #   - Sonora Nightly (official upstream flake + sonora.cachix.org)
-  #   - Helium Browser (Wayland native, replaces Firefox)
-  #   - Okular, mpv, ffmpeg, OBS Studio, Telegram
-  # ============================================================================
+      # ============================================================================
+      # Desktop Applications (DE-less, no KDE — Luciole is the main file manager)
+      #   - Sonora Nightly (official upstream flake + sonora.cachix.org)
+      #   - Helium Browser (Wayland native, replaces Firefox)
+      #   - Okular, mpv, ffmpeg, OBS Studio, Telegram
+      # ============================================================================
 
-  programs.helium = {
-    enable = true;
-    flags = [
-      "--ozone-platform-hint=auto"
-    ];
-  };
+      programs.helium = {
+        enable = true;
+        flags = [
+          "--ozone-platform-hint=auto"
+        ];
+      };
 
-  environment.systemPackages = [
-    # Bleeding-edge Sonora music client
-    inputs.sonora.packages.${system}.default
+      environment.systemPackages = [
+        # Bleeding-edge Sonora music client
+        inputs.sonora.packages.${system}.default
 
-    # Documents
-    pkgs.kdePackages.okular
+        # Documents
+        pkgs.kdePackages.okular
 
-    # Media & streaming
-    pkgs.mpv
-    pkgs.ffmpeg-full
-    pkgs.obs-studio
+        # Media & streaming
+        pkgs.mpv
+        pkgs.ffmpeg-full
+        pkgs.obs-studio
 
-    # Communication
-    pkgs.telegram-desktop
-  ];
+        # Communication
+        pkgs.telegram-desktop
+      ];
+    };
 }
