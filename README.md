@@ -12,8 +12,8 @@ Built as a **standalone system-level NixOS config**, kept completely separate fr
 - **Engine & CLI:** `Lix` + `nh` (`nh os switch` / `nh clean`) + `iets` + `nix-ld` + `comma` (`nix-index-database`) + `direnv`/`nix-direnv`.
 - **Source Safety Net:** Every generation pins its exact flake source at `/run/current-system/src`.
 - **Kernel & CachyOS Stack:**
-  - `xddxdd/nix-cachyos-kernel` (`linuxPackages-cachyos-latest-zen4` — prebuilt Zen 4 CachyOS kernel with mainline `asus-armoury` 6.19+ & `sched_ext`).
-  - Declarative CachyOS optimizations in `modules/core/cachyos-optimizations.nix` (`sysctl`, `zramSwap` zstd, THP, udev I/O schedulers, `ananicy-cpp` + `ananicy-rules-cachyos`, `scx_lavd`, `logind` `UserStopDelaySec=0`).
+  - `chaotic-cx/nyx` (`pkgs.linuxPackages_cachyos` — prebuilt CachyOS kernel with Chaotic-Nyx public binary cache, mainline `asus-armoury` 6.19+ & `sched_ext`).
+  - Declarative CachyOS optimizations in `modules/core/cachyos-optimizations.nix` (`sysctl`, `ntsync`, `zramSwap` zstd, THP, udev I/O & writeback rules, `ananicy-cpp` + `ananicy-rules-cachyos`, `scx_cake`, `journald` 50 MB cap, `tmpfs` `/tmp`, `logind` `UserStopDelaySec=0`).
 - **DE-less Wayland Desktop (No KDE — Bleeding-Edge Flakes + Cachix):**
   - `greetd` + `noctalia-greeter` + `gnome-keyring` PAM auto-unlock
   - `umbriel` + `xdg-desktop-portal-umbriel` + `noctalia` v5 + **`luciole`** (main file manager & FileChooser)
