@@ -8,6 +8,7 @@
       "https://noctalia.cachix.org"
       "https://sonora.cachix.org"
       "https://yazi.cachix.org"
+      "https://cache.lantian.pub/lantian"
       "https://cache.xinux.uz"
     ];
     extra-trusted-public-keys = [
@@ -16,6 +17,7 @@
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWp0xNFQsBRglJzxWPp3dkU4="
       "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q="
       "yazi.cachix.org-1:Dcdz63NZKfvUCbDGngQDAZq6kOroIrFoyO064uvLh8k="
+      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
       "cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0="
     ];
   };
