@@ -129,15 +129,26 @@
     };
   };
 
-  # --- 9. Systemd / Logind Tweaks (per shared/systemd-and-console.md + CachyOS) ---
+  # --- 9. Systemd / Logind & Boot-Time Tweaks (CachyOS 00-timeout, 10-limits, 20-mount-ratelimit) ---
   services.logind.settings.Login = {
     UserStopDelaySec = 0;
   };
 
   systemd.settings.Manager = {
-    DefaultTimeoutStopSec = "15s";
+    DefaultTimeoutStopSec = "10s";
     DefaultLimitNOFILE = "2048:2097152";
   };
+
+  # Prevents systemd from throttling Btrfs subvolume mounts right after switch-root
+  systemd.managerEnvironment = {
+    SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_BURST = "50";
+  };
+
+  # Don't block boot waiting for Wi-Fi to associate (saves 2-5s per boot)
+  systemd.services.NetworkManager-wait-online.enable = false;
+
+  # Skip slow man-db cache generation during system activation
+  documentation.man.cache.enable = false;
 
   # --- 10. Reduced Disk Writes, Filesystem & SSD TRIM ---
   services.journald.settings.Journal = {

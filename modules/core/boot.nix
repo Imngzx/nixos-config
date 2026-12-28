@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -8,10 +9,8 @@
     inputs.nix-cachyos-kernel.overlays.pinned
   ];
 
-  # --- CachyOS Latest Zen4 Kernel (includes mainline 6.19+ asus-armoury & BORE/sched_ext) ---
-  # Note: First bootstrap with default kernel if you haven't trusted cache.xinux.uz yet,
-  # or pass `--accept-flake-config` on first switch to avoid local kernel compilation.
-  boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-zen4;
+  # Default CachyOS kernel (individual hosts override with CPU-tier variant, e.g. zen4)
+  boot.kernelPackages = lib.mkDefault pkgs.cachyosKernels.linuxPackages-cachyos-latest;
 
   # --- Bootloader: systemd-boot, no Plymouth (clean verbose raw terminal boot) ---
   boot.loader = {
@@ -21,8 +20,12 @@
       editor = false;
     };
     efi.canTouchEfiVariables = true;
-    timeout = 3;
+    timeout = 2;
   };
+
+  # Fast zstd initrd decompression on NVMe + Zen 4
+  boot.initrd.compressor = "zstd";
+  boot.initrd.compressorArgs = [ "-3" ];
 
   boot.plymouth.enable = false;
 
@@ -33,9 +36,6 @@
   boot.kernelParams = [
     "nowatchdog"
   ];
-
-  # --- Microcode (systemd initrd is default in modern NixOS) ---
-  hardware.cpu.amd.updateMicrocode = true;
 
   # --- Virtual Console (per shared/systemd-and-console.md) ---
   console = {
