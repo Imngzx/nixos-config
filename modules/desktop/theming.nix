@@ -13,7 +13,6 @@
   };
 
   environment.sessionVariables = {
-    QT_QPA_PLATFORMTHEME = "qt5ct";
     QT_QPA_PLATFORMTHEME_QT6 = "qt6ct";
     QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
     XCURSOR_THEME = "Bibata-Modern-Ice";
