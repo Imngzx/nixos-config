@@ -24,9 +24,8 @@
     enable = true;
     enable32Bit = true;
     extraPackages = with pkgs; [
-      libva-vdpau-driver
-      libvdpau-va-gl
       mesa
+      nvidia-vaapi-driver
     ];
   };
 
@@ -56,8 +55,9 @@
         enable = true;
         enableOffloadCmd = true; # Provides `nvidia-offload`
       };
-      # Typical FA608UM layout — verify with `lspci -d ::03xx` on first boot:
-      amdgpuBusId = "PCI:65:0:0";
+      # Verify with `lspci -d ::03xx` on first boot (NOTE: NixOS uses DECIMAL, not hex!
+      # e.g. lspci `c5:00.0` -> `PCI:197:0:0`, `65:00.0` -> `PCI:101:0:0`):
+      amdgpuBusId = "PCI:101:0:0";
       nvidiaBusId = "PCI:1:0:0";
     };
   };
