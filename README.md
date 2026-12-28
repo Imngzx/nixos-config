@@ -50,24 +50,33 @@ modules/
 ## First-Install Steps on `FA608UM`
 
 1. **Generate real hardware config** on the target laptop:
+
    ```bash
    cd ~/nixos-config
    nixos-generate-config --show-hardware-config > hosts/tuf-a16/hardware-configuration.nix
    ```
+
 2. **Verify GPU PCI bus IDs** (`lspci -d ::03xx`, convert hex to decimal) and update `amdgpuBusId` / `nvidiaBusId` in `hosts/tuf-a16/gpu.nix` if they differ.
+
 3. **Build & switch:**
+
    ```bash
    sudo nixos-rebuild switch --flake .#tuf-a16 --option extra-experimental-features "nix-command flakes"
    ```
+
    After the first switch, `nix.settings` enables Lix, flakes, and all binary caches automatically — use **`nh os switch`** for daily rebuilds.
+
 4. **Deploy user dotfiles separately** via `~/dian.files` (`dotter`):
+
    ```bash
    git clone https://github.com/Imngzx/dian.files.git ~/dian.files
    cd ~/dian.files
    # Configure .dotter/local.toml (excluding rex, herdr, herdr-app, dolphin), then:
    dotter deploy --dry-run && dotter deploy
    ```
+
    Remember to create `configs/umbriel/machines/tuf-a16.toml` and set `profile="balanced"` on AC in `battery-mode.sh`.
+
 5. **First-boot verification:**
    - `cat /sys/kernel/security/lsm` (confirm `bpf` is present)
    - `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` (confirm `suspended` / `D3cold`)
