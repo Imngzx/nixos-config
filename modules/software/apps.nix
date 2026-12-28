@@ -7,11 +7,24 @@ let
   system = pkgs.stdenv.hostPlatform.system;
 in
 {
+  imports = [
+    inputs.helium.nixosModules.default
+  ];
+
   # ============================================================================
   # Desktop Applications (DE-less, no KDE — Luciole is the main file manager)
   #   - Sonora Nightly (official upstream flake + sonora.cachix.org)
-  #   - mpv, ffmpeg, OBS Studio, Telegram, Firefox
+  #   - Helium Browser (Wayland native, replaces Firefox)
+  #   - Okular, mpv, ffmpeg, OBS Studio, Telegram
   # ============================================================================
+
+  programs.helium = {
+    enable = true;
+    flags = [
+      "--enable-features=UseOzonePlatform"
+      "--ozone-platform-hint=auto"
+    ];
+  };
 
   environment.systemPackages = [
     # Bleeding-edge Sonora music client
@@ -25,8 +38,7 @@ in
     pkgs.ffmpeg-full
     pkgs.obs-studio
 
-    # Communication & browser
+    # Communication
     pkgs.telegram-desktop
-    pkgs.firefox
   ];
 }

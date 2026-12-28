@@ -38,8 +38,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     yazi.url = "github:sxyazi/yazi";
-    ghostty.url = "github:ghostty-org/ghostty";
     sonora.url = "github:sonorahq/sonora/nightly";
+    helium = {
+      url = "github:oxcl/nix-flake-helium-browser";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # --- Hybrid GPU Manager (eBPF + BPF LSM) ---
     cardwire = {

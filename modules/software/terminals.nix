@@ -1,20 +1,17 @@
 {
-  inputs,
   pkgs,
   ...
 }:
-let
-  system = pkgs.stdenv.hostPlatform.system;
-in
 {
   # ============================================================================
   # Terminals (mirrors dian.files `terminals` group — EXCLUDING rex, herdr, herdr-app)
+  #   - ghostty_git from Chaotic-Nyx (pre-built & cached on nyx-cache.chaotic.cx)
   # ============================================================================
 
-  environment.systemPackages = [
-    inputs.ghostty.packages.${system}.default # Bleeding-edge Ghostty flake
-    pkgs.kitty
-    pkgs.foot
-    pkgs.tmux
+  environment.systemPackages = with pkgs; [
+    ghostty_git
+    kitty
+    foot
+    tmux
   ];
 }
