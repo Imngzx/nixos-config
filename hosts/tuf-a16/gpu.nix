@@ -34,8 +34,8 @@
     open = true;
     modesetting.enable = true;
 
-    # Use beta/latest driver matching CachyOS kernel for Blackwell support
-    package = config.boot.kernelPackages.nvidiaPackages.beta;
+    # Use latest production driver (620.x+) for RTX 50-series Blackwell + 615+ suspend notifiers
+    package = config.boot.kernelPackages.nvidiaPackages.latest;
 
     # Power management & D3cold runtime PM
     powerManagement = {
