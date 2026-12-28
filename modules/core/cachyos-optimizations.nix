@@ -75,11 +75,11 @@
     rulesProvider = pkgs.ananicy-rules-cachyos;
   };
 
-  # --- 6. sched_ext Userspace Scheduler (`scx_lavd` via scx-loader) ---
+  # --- 6. sched_ext Userspace Scheduler (`scx_cake` via scx-loader) ---
   services.scx-loader = {
     enable = true;
     config = {
-      default_sched = "scx_lavd";
+      default_sched = "scx_cake";
       default_mode = "Auto";
     };
   };
