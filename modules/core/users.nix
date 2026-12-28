@@ -1,6 +1,8 @@
-{ self, ... }:
+{ config, self, ... }:
 {
-  nixos.base =
+  nixos.base.imports = [ config.flake.modules.nixos.core-users ];
+
+  flake.modules.nixos.core-users =
     { config, pkgs, ... }:
     let
       username = config.machine.username;

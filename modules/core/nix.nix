@@ -1,6 +1,13 @@
-{ inputs, self, ... }:
 {
-  nixos.base =
+  config,
+  inputs,
+  self,
+  ...
+}:
+{
+  nixos.base.imports = [ config.flake.modules.nixos.core-nix ];
+
+  flake.modules.nixos.core-nix =
     { config, pkgs, ... }:
     {
       imports = [
