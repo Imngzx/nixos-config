@@ -39,7 +39,7 @@ in
         hostname = "tuf-a16";
         system = "x86_64-linux";
         stateVersion = "26.11";
-        timeZone = "Asia/Shanghai";
+        timeZone = "Asia/Kuala_Lumpur";
         locale = "en_US.UTF-8";
         flakePath = "/home/alice/nixos-config";
       };

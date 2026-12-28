@@ -29,7 +29,7 @@
 
     timeZone = lib.mkOption {
       type = lib.types.str;
-      default = "Asia/Shanghai";
+      default = "Asia/Kuala_Lumpur";
       description = "System timezone.";
     };
 
