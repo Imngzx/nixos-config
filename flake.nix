@@ -10,9 +10,9 @@
 
     # --- Noctalia / Umbriel DE-less Wayland Stack (NO nixpkgs.follows for Cachix hits) ---
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
-    xdg-desktop-portal-umbriel.url = "github:noctalia-dev/xdg-desktop-portal-umbriel";
-    noctalia.url = "github:noctalia-dev/noctalia";
-    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
+    xdg-desktop-portal-umbriel.url = "github:noctalia-dev/xdg-desktop-portal-umbriel/cachix";
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
     luciole.url = "github:noctalia-dev/luciole/cachix";
 
     # --- Bleeding-Edge Apps (NO nixpkgs.follows where upstream Cachix is used) ---
@@ -20,7 +20,6 @@
       url = "github:nix-community/neovim-nightly-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    yazi.url = "github:sxyazi/yazi";
     sonora.url = "github:sonorahq/sonora/nightly";
     helium = {
       url = "github:oxcl/nix-flake-helium-browser";

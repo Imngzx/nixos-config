@@ -3,14 +3,11 @@
   pkgs,
   ...
 }:
-let
-  system = pkgs.stdenv.hostPlatform.system;
-in
 {
   # ============================================================================
   # CLI & Dotfile Stack (mirrors dian.files `cli` group + shared/packages.md)
   #   - Neovim Nightly (neovim-nightly-overlay)
-  #   - Yazi (official upstream flake + Cachix)
+  #   - Yazi (nixos-unstable)
   #   - Dotter (to deploy ~/dian.files user configs)
   # ============================================================================
 
@@ -34,7 +31,7 @@ in
   environment.systemPackages = with pkgs; [
     # Bleeding-edge editor & file manager
     neovim # Provided by neovim-nightly-overlay
-    inputs.yazi.packages.${system}.default
+    yazi
 
     # Shell & navigation
     fish
