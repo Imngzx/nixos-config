@@ -1,0 +1,74 @@
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
+{
+  imports = [
+    inputs.cardwire.nixosModules.default
+  ];
+
+  # ============================================================================
+  # Hybrid Graphics: AMD Radeon 780M (iGPU, primary) + NVIDIA RTX 5060 (Blackwell)
+  # ============================================================================
+
+  # Load amdgpu + nvidia; keep AMD as primary compositor/VA-API GPU so RTX 5060
+  # can sleep in D3cold on battery.
+  services.xserver.videoDrivers = [
+    "amdgpu"
+    "nvidia"
+  ];
+
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+    extraPackages = with pkgs; [
+      libva-vdpau-driver
+      libvdpau-va-gl
+      mesa
+    ];
+  };
+
+  hardware.nvidia = {
+    # Open kernel modules are REQUIRED for RTX 50-series (Blackwell)
+    open = true;
+    modesetting.enable = true;
+
+    # Use beta/latest driver matching CachyOS kernel for Blackwell support
+    package = config.boot.kernelPackages.nvidiaPackages.beta;
+
+    # Power management & D3cold runtime PM
+    powerManagement = {
+      enable = true;
+      finegrained = true;
+    };
+
+    # Dynamic Boost (+15W: 100W -> 115W) — OPT-IN ONLY per gpu.md!
+    # Keep disabled until D3cold (`suspended`) is verified on your FA608UM.
+    dynamicBoost.enable = false;
+
+    nvidiaSettings = true;
+
+    # PRIME Offload (verify PCI bus IDs via `lspci` on first boot!)
+    prime = {
+      offload = {
+        enable = true;
+        enableOffloadCmd = true; # Provides `nvidia-offload`
+      };
+      # Typical FA608UM layout — verify with `lspci -d ::03xx` on first boot:
+      amdgpuBusId = "PCI:65:0:0";
+      nvidiaBusId = "PCI:1:0:0";
+    };
+  };
+
+  # --- Cardwire (OGC eBPF + BPF LSM hybrid GPU manager; replaces supergfxctl) ---
+  # Requires `lsm=...,bpf` in boot.kernelParams (configured in modules/core/boot.nix)
+  services.cardwired.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    vulkan-tools
+    mesa-demos
+    nvtop
+  ];
+}

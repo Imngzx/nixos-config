@@ -1,0 +1,46 @@
+{
+  ...
+}:
+{
+  imports = [
+    # --- Machine Hardware ---
+    ./hardware-configuration.nix
+    ./gpu.nix
+    ./asus-and-power.nix
+    ./wifi.nix
+
+    # --- Core System ---
+    ../../modules/core/nix.nix
+    ../../modules/core/boot.nix
+    ../../modules/core/cachyos-optimizations.nix
+    ../../modules/core/networking.nix
+    ../../modules/core/security.nix
+    ../../modules/core/audio.nix
+    ../../modules/core/users.nix
+    ../../modules/core/dotfiles-bootstrap.nix
+
+    # --- DE-less Umbriel Wayland Desktop ---
+    ../../modules/desktop/greeter.nix
+    ../../modules/desktop/umbriel.nix
+    ../../modules/desktop/input.nix
+    ../../modules/desktop/theming.nix
+    ../../modules/desktop/fonts.nix
+
+    # --- Software Stack (mirrors dian.files minus rex/herdr/herdr-app) ---
+    ../../modules/software/terminals.nix
+    ../../modules/software/cli.nix
+    ../../modules/software/apps.nix
+    ../../modules/software/gaming.nix
+    ../../modules/software/dev.nix
+  ];
+
+  # Bluetooth (AX210 combo card)
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+  services.blueman.enable = true;
+
+  # Never change this after initial install
+  system.stateVersion = "25.05";
+}
