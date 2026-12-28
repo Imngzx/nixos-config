@@ -4,5 +4,4 @@ result-*
 *.swp
 *.swo
 *~
-/.cache/nvim/shada
-/.cache/nvim/sessions
+/.cache/nvim/
