@@ -59,6 +59,11 @@ in
   # D-Bus & Wayland helpers expected in a DE-less session
   programs.dconf.enable = true;
 
+  # Native Wayland for all Chromium / Electron apps
+  environment.sessionVariables = {
+    NIXOS_OZONE_WL = "1";
+  };
+
   environment.systemPackages = [
     noctaliaPkg
     luciolePkg

@@ -21,7 +21,6 @@ in
   programs.helium = {
     enable = true;
     flags = [
-      "--enable-features=UseOzonePlatform"
       "--ozone-platform-hint=auto"
     ];
   };
