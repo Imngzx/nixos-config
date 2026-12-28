@@ -28,11 +28,10 @@
 
   # --- Kernel Parameters ---
   # - `nowatchdog`: CachyOS / fast boot & lower latency
-  # - `lsm=...,bpf`: REQUIRED for Cardwire eBPF LSM hybrid GPU management
+  # - `lsm=...,bpf` is added automatically by `services.cardwired.enable = true`
   # - No `quiet` / `splash` for verbose boot output (per shared/remove-plymouth.md)
   boot.kernelParams = [
     "nowatchdog"
-    "lsm=landlock,lockdown,yama,integrity,apparmor,bpf"
   ];
 
   # --- Microcode (systemd initrd is default in modern NixOS) ---
