@@ -27,7 +27,7 @@ Built as a **standalone system-level NixOS config**, kept completely separate fr
 ## Repository Layout
 
 ```text
-flake.nix                              # Flake-parts entry point, inputs & Cachix binary caches
+flake.nix                              # Flake-parts entry point & inputs
 hosts/tuf-a16/
   default.nix                          # Host composition
   hardware-configuration.nix           # Placeholder — replace via nixos-generate-config
@@ -44,7 +44,7 @@ modules/
 
 - **`cachyos-hello`:** Not included because it is an Arch/`pacman`-specific GUI wizard and has no NixOS port (NixOS manages kernels/packages/tweaks declaratively via this flake).
 - **Zen 4 Optimized Apps:**
-  - The **kernel** (`linuxPackages-cachyos-latest-zen4`) IS Zen 4-optimized and pulled from binary cache (`cache.xinux.uz`).
+  - The CachyOS kernel (`pkgs.linuxPackages_cachyos`) and `proton-cachyos-bin_x86_64_v3` are pulled prebuilt from Chaotic-Nyx's binary cache (`nyx-cache.chaotic.cx`).
   - Setting `nixpkgs.hostPlatform.gcc.arch = "znver4"` globally on NixOS disables `cache.nixos.org` and forces compiling the entire OS from source locally. If you want Zen 4 optimization for specific hot packages later (e.g. `ffmpeg` or `mpv`), override just those packages via an overlay instead of the whole system.
 
 ## First-Install Steps on `FA608UM`
@@ -54,13 +54,20 @@ modules/
    cd ~/nixos-config
    nixos-generate-config --show-hardware-config > hosts/tuf-a16/hardware-configuration.nix
    ```
-2. **Verify GPU PCI bus IDs** (`lspci -d ::03xx`) and update `amdgpuBusId` / `nvidiaBusId` in `hosts/tuf-a16/gpu.nix` if they differ.
-3. **Build & switch** (pass `--accept-flake-config` on the very first run so Cachix & `cache.xinux.uz` are trusted before fetching the CachyOS kernel):
+2. **Verify GPU PCI bus IDs** (`lspci -d ::03xx`, convert hex to decimal) and update `amdgpuBusId` / `nvidiaBusId` in `hosts/tuf-a16/gpu.nix` if they differ.
+3. **Build & switch:**
    ```bash
-   sudo nixos-rebuild switch --flake .#tuf-a16 --accept-flake-config
+   sudo nixos-rebuild switch --flake .#tuf-a16 --option extra-experimental-features "nix-command flakes"
    ```
-   After the first switch, use **`nh os switch`** for daily rebuilds.
-4. **Deploy user dotfiles** separately via `~/dian.files` (`dotter deploy`) — remember to create `configs/umbriel/machines/tuf-a16.toml` and set `profile="balanced"` on AC in `battery-mode.sh`.
+   After the first switch, `nix.settings` enables Lix, flakes, and all binary caches automatically — use **`nh os switch`** for daily rebuilds.
+4. **Deploy user dotfiles separately** via `~/dian.files` (`dotter`):
+   ```bash
+   git clone https://github.com/Imngzx/dian.files.git ~/dian.files
+   cd ~/dian.files
+   # Configure .dotter/local.toml (excluding rex, herdr, herdr-app, dolphin), then:
+   dotter deploy --dry-run && dotter deploy
+   ```
+   Remember to create `configs/umbriel/machines/tuf-a16.toml` and set `profile="balanced"` on AC in `battery-mode.sh`.
 5. **First-boot verification:**
    - `cat /sys/kernel/security/lsm` (confirm `bpf` is present)
    - `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` (confirm `suspended` / `D3cold`)
