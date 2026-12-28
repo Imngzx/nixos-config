@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   ...
 }:
@@ -24,19 +25,10 @@ let
     if [[ "$CURRENT" = "0" ]]; then
       echo 1 > "$TOUCHPAD_PATH"
       ${pkgs.util-linux}/bin/logger -t "keyd-touchpad" "Touchpad disabled"
-      STATE="disabled"
-      ICON="touchpad-disabled"
     else
       echo 0 > "$TOUCHPAD_PATH"
       ${pkgs.util-linux}/bin/logger -t "keyd-touchpad" "Touchpad enabled"
-      STATE="enabled"
-      ICON="touchpad-enabled"
     fi
-
-    /run/wrappers/bin/sudo -u alice \
-      DISPLAY=:0 \
-      DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
-      ${pkgs.libnotify}/bin/notify-send -a "Touchpad" -i "$ICON" "Touchpad $STATE" 2>/dev/null || true
   '';
 in
 {
@@ -71,6 +63,13 @@ in
         };
       };
     };
+  };
+
+  # Allow keyd's f21 touchpad-toggle command to write `/sys/devices/.../inhibited`
+  # without relaxing NoNewPrivileges / RestrictSUIDSGID hardening
+  systemd.services.keyd.serviceConfig = {
+    ProtectKernelTunables = lib.mkForce false;
+    ReadWritePaths = [ "/sys/devices" ];
   };
 
   # --- 2. fcitx5 (Chinese Addons + Rime + Mozc) ---
