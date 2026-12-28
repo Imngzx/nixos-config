@@ -18,7 +18,6 @@
     ../../modules/core/security.nix
     ../../modules/core/audio.nix
     ../../modules/core/users.nix
-    ../../modules/core/dotfiles-bootstrap.nix
 
     # --- DE-less Umbriel Wayland Desktop ---
     ../../modules/desktop/greeter.nix
