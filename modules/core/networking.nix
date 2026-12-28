@@ -3,7 +3,6 @@
 }:
 {
   networking = {
-    hostName = "tuf-a16";
     networkmanager = {
       enable = true;
       dns = "systemd-resolved";

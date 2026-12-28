@@ -1,4 +1,5 @@
 {
+  pkgs,
   ...
 }:
 {
@@ -33,6 +34,11 @@
     ../../modules/software/gaming.nix
     ../../modules/software/dev.nix
   ];
+
+  # --- Host Identity & CPU-Specific Overrides (Ryzen 7 260 / Zen 4) ---
+  networking.hostName = "tuf-a16";
+  boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-zen4;
+  hardware.cpu.amd.updateMicrocode = true;
 
   # Bluetooth (AX210 combo card)
   hardware.bluetooth = {

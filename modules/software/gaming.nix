@@ -20,8 +20,8 @@
 
   programs.gamescope.enable = true;
 
-  # GameMode elevates PPD to `performance` and caps CPU freq to 4.2 GHz
-  # via the root helper defined in hosts/tuf-a16/asus-and-power.nix
+  # GameMode elevates PPD to `performance` during gaming
+  # (Host-specific CPU freq hooks live in hosts/<host>/asus-and-power.nix)
   programs.gamemode = {
     enable = true;
     enableRenice = true;
@@ -29,10 +29,6 @@
       general = {
         renice = 10;
         desiredgov = "performance";
-      };
-      custom = {
-        start = "/run/wrappers/bin/sudo /usr/local/bin/cpu-freq-cap cap";
-        end = "/run/wrappers/bin/sudo /usr/local/bin/cpu-freq-cap reset";
       };
     };
   };
