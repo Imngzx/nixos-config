@@ -34,8 +34,8 @@
     open = true;
     modesetting.enable = true;
 
-    # Use latest production driver (620.x+) for RTX 50-series Blackwell + 615+ suspend notifiers
-    package = config.boot.kernelPackages.nvidiaPackages.latest;
+    # Use Chaotic-Nyx's CachyOS-patched & cached NVIDIA driver (620.x+) matching linuxPackages_cachyos
+    package = config.boot.kernelPackages.nvidiaPackages.cachyos;
 
     # Power management & D3cold runtime PM
     powerManagement = {
