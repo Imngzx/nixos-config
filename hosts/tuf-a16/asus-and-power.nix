@@ -3,24 +3,67 @@
   ...
 }:
 let
-  # Root-owned helper for Feral GameMode hooks (caps CPU to 4.2 GHz during gaming
-  # without fighting PPD's platform_profile / amd_pstate EPP).
+  # Root-owned helper for 3-tier CPU power/frequency tuning on FA608UM:
+  #   - `battery`: 18W PL1 / 25W PL2 via asus-armoury (falls back to 3.0 GHz cap if -EBUSY)
+  #   - `cap`/`gaming`: 40W PL1 / 50W PL2 via asus-armoury + 4.2 GHz frequency cap
+  #   - `reset`: restores full unlocked clocks & default PPT for `balanced` compiling
   cpuFreqCap = pkgs.writeShellScriptBin "cpu-freq-cap" ''
     set -euo pipefail
 
+    ARMOURY="/sys/class/firmware-attributes/asus-armoury/attributes"
+
+    try_set_ppt() {
+      local pl1="$1"
+      local pl2="$2"
+      local ok=0
+      if [[ -w "$ARMOURY/ppt_pl1_spl/current_value" ]]; then
+        if echo "$pl1" > "$ARMOURY/ppt_pl1_spl/current_value" 2>/dev/null; then
+          ok=1
+        fi
+      fi
+      if [[ -w "$ARMOURY/ppt_pl2_sppt/current_value" ]]; then
+        echo "$pl2" > "$ARMOURY/ppt_pl2_sppt/current_value" 2>/dev/null || true
+      fi
+      return $(( ok == 1 ? 0 : 1 ))
+    }
+
+    reset_ppt() {
+      for attr in ppt_pl1_spl ppt_pl2_sppt; do
+        if [[ -r "$ARMOURY/$attr/default_value" && -w "$ARMOURY/$attr/current_value" ]]; then
+          cat "$ARMOURY/$attr/default_value" > "$ARMOURY/$attr/current_value" 2>/dev/null || true
+        fi
+      done
+    }
+
+    set_max_freq() {
+      local khz="$1"
+      for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
+        echo "$khz" > "$f"
+      done
+    }
+
+    reset_max_freq() {
+      for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
+        cat "''${f%scaling_max_freq}cpuinfo_max_freq" > "$f"
+      done
+    }
+
     case "''${1:-}" in
-      cap)
-        for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
-          echo 4200000 > "$f"
-        done
+      battery)
+        if ! try_set_ppt 18 25; then
+          set_max_freq 3000000
+        fi
+        ;;
+      cap|gaming)
+        try_set_ppt 40 50 || true
+        set_max_freq 4200000
         ;;
       reset)
-        for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
-          cat "''${f%scaling_max_freq}cpuinfo_max_freq" > "$f"
-        done
+        reset_ppt
+        reset_max_freq
         ;;
       *)
-        echo "Usage: $0 {cap|reset}" >&2
+        echo "Usage: $0 {battery|cap|gaming|reset}" >&2
         exit 1
         ;;
     esac
@@ -70,27 +113,33 @@ in
     "L+ /usr/local/bin/cpu-freq-cap - - - - ${cpuFreqCap}/bin/cpu-freq-cap"
   ];
 
+  # Wire 4.2 GHz CPU freq cap into Feral GameMode hooks for FA608UM
+  programs.gamemode.settings.custom = {
+    start = "/run/wrappers/bin/sudo /usr/local/bin/cpu-freq-cap cap";
+    end = "/run/wrappers/bin/sudo /usr/local/bin/cpu-freq-cap reset";
+  };
+
   security.sudo.extraRules = [
     {
       groups = [ "wheel" ];
-      commands = [
-        {
-          command = "/usr/local/bin/cpu-freq-cap cap";
-          options = [ "NOPASSWD" ];
-        }
-        {
-          command = "/usr/local/bin/cpu-freq-cap reset";
-          options = [ "NOPASSWD" ];
-        }
-        {
-          command = "${cpuFreqCap}/bin/cpu-freq-cap cap";
-          options = [ "NOPASSWD" ];
-        }
-        {
-          command = "${cpuFreqCap}/bin/cpu-freq-cap reset";
-          options = [ "NOPASSWD" ];
-        }
-      ];
+      commands =
+        builtins.concatMap
+          (arg: [
+            {
+              command = "/usr/local/bin/cpu-freq-cap ${arg}";
+              options = [ "NOPASSWD" ];
+            }
+            {
+              command = "${cpuFreqCap}/bin/cpu-freq-cap ${arg}";
+              options = [ "NOPASSWD" ];
+            }
+          ])
+          [
+            "battery"
+            "cap"
+            "gaming"
+            "reset"
+          ];
     }
   ];
 }
