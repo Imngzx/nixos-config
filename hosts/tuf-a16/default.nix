@@ -47,6 +47,6 @@
   };
   services.blueman.enable = true;
 
-  # Never change this after initial install
-  system.stateVersion = "25.05";
+  # Never change this after initial install (matches NixOS 26.11 "Zokor" for fresh install)
+  system.stateVersion = "26.11";
 }
