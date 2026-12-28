@@ -1,0 +1,46 @@
+# nixos-config — AI Development & Maintenance Guidelines
+
+> **Purpose:** Hard rules for maintaining this modular NixOS flake. Read this, then read `flake.nix`, `hosts/<host>/default.nix`, and the target module — the Nix source is the single source of truth.
+
+---
+
+## 1. Scope & Repo Boundaries
+
+- **System-level only.** This repo manages NixOS system packages, kernel, hardware, services, portals, and greeter.
+- **User dotfiles stay in `~/dian.files` (`dotter`).** Do NOT merge `~/.config/*` files into this repo, do NOT add Home Manager / `hjem` / systemd git-clone bootstraps unless explicitly requested, and do NOT run `~/dian.files/scripts/install-system.sh` on NixOS.
+- **Strict host/module separation:**
+  - `modules/{core,desktop,software}/` MUST stay 100% host-agnostic (no hostname, no GPU bus IDs, no ASUS-only or Wi-Fi-card-only tweaks).
+  - `hosts/<host>/` owns all machine-specific hardware (`hardware-configuration.nix`, `gpu.nix`, `asus-and-power.nix`, `wifi.nix`, hostname, kernel override, `stateVersion`).
+
+## 2. Flake & Binary Cache Rules
+
+- **No `nixConfig` in `flake.nix`.** Configure binary caches exclusively in `modules/core/nix.nix` via `nix.settings.extra-substituters` / `extra-trusted-public-keys` (Chaotic-Nyx appends `https://nyx-cache.chaotic.cx/` via its own NixOS module).
+- **Keep `nixpkgs.url` on `https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz`.**
+- **Never add `inputs.nixpkgs.follows = "nixpkgs"` to Cachix-backed flakes** (`chaotic`, `umbriel`, `xdg-desktop-portal-umbriel`, `noctalia`, `noctalia-greeter`, `luciole`, `neovim-nightly-overlay`, `sonora`). Doing so changes derivation hashes and forces local compilation.
+- **Keep all `noctalia-dev` repos on their `/cachix` branch** and install `neovim-nightly-overlay` via `packages.<system>.default` (not `overlays.default`) for guaranteed cache hits.
+
+## 3. Intentional Choices (Do Not Undo Unless Asked)
+
+- **DE-less Wayland stack (no KDE Plasma DE):** `greetd` + `noctalia-greeter`, `umbriel`, `xdg-desktop-portal-umbriel`, `noctalia` v5, and `luciole` (both default file manager and `FileChooser` portal backend).
+- **Excluded packages:** Do NOT add `rex`, `herdr`, `herdr-app`, `dolphin`, or `firefox` (Helium Browser is used instead; Okular is the only standalone KDE PDF app).
+- **CachyOS stack:** `pkgs.linuxPackages_cachyos` + `nvidiaPackages.cachyos` (`open = true`) + `ananicy-rules-cachyos_git` + `proton-cachyos-bin_x86_64_v3` via `chaotic-cx/nyx`, paired with `services.scx-loader` (`scx_cake`) and `modules/core/cachyos-optimizations.nix`.
+- **Hybrid GPU (`tuf-a16`):** Keep `hardware.nvidia.dynamicBoost.enable = false` until `D3cold` (`suspended`) is verified on real hardware; `services.cardwired.enable = true` owns the `lsm=...,bpf` kernel param (do not duplicate `lsm=` in `boot.nix`).
+- **Compiler priority:** `clang` uses `lib.setPrio 15` in `modules/software/dev.nix` so it never collides with `gcc` (`priority = 10`) on `bin/cc` / `bin/c++`.
+- **Dual-boot safety:** Never add `disko` or destructive partitioning scripts unless explicitly requested.
+
+## 4. Validation
+
+Always validate after edits (zero errors and zero deprecation warnings):
+
+```bash
+nix flake check --no-build
+nix eval .#nixosConfigurations.tuf-a16.config.system.build.toplevel.drvPath
+```
+
+On the target NixOS machine, use `nh os switch` for daily rebuilds and `nvd` / `iets` to inspect generation diffs.
+
+## 5. Committing
+
+- Stage specific paths only (`git add <paths>`); never `git add -A` or `git add .`.
+- Keep commits atomic by logical unit using Conventional Commits (`feat(scope):`, `fix(scope):`, `config(scope):`, `refactor(scope):`, `docs:`, `chore:`).
+- Never push to a remote unless explicitly asked.
