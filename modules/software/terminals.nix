@@ -5,11 +5,11 @@
 {
   # ============================================================================
   # Terminals (mirrors dian.files `terminals` group — EXCLUDING rex, herdr, herdr-app)
-  #   - ghostty_git from Chaotic-Nyx (pre-built & cached on nyx-cache.chaotic.cx)
+  #   - ghostty from nixos-unstable
   # ============================================================================
 
   environment.systemPackages = with pkgs; [
-    ghostty_git
+    ghostty
     kitty
     foot
     tmux
