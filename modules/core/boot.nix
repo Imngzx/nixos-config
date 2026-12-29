@@ -22,11 +22,8 @@
           timeout = 2;
         };
 
-        # Fast zstd initrd decompression on NVMe + Zen 4
-        initrd = {
-          compressor = "zstd";
-          compressorArgs = [ "-3" ];
-        };
+        # Fast lz4 initrd decompression (matches mkinitcpio; NixOS defaults compressorArgs to ["-l"])
+        initrd.compressor = "lz4";
 
         plymouth.enable = false;
 
