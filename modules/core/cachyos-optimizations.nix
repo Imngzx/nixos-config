@@ -56,7 +56,7 @@
           "net.ipv4.tcp_fastopen" = 3;
           "net.ipv4.tcp_ecn" = 1;
           "net.ipv4.tcp_mtu_probing" = 1;
-          "net.ipv4.tcp_timestamps" = 0;
+          "net.ipv4.tcp_timestamps" = 1; # Recommended for BBR RTT estimation & PAWS
         };
 
         tmp.useTmpfs = true;
