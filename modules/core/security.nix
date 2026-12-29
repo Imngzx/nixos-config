@@ -23,20 +23,8 @@
         pinentryPackage = pkgs.pinentry-gnome3;
       };
 
-      # Polkit authentication agent for DE-less Umbriel
-      systemd.user.services.polkit-gnome-authentication-agent-1 = {
-        description = "polkit-gnome-authentication-agent-1";
-        wantedBy = [ "graphical-session.target" ];
-        wants = [ "graphical-session.target" ];
-        after = [ "graphical-session.target" ];
-        serviceConfig = {
-          Type = "simple";
-          ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
-          Restart = "on-failure";
-          RestartSec = 1;
-          TimeoutStopSec = 10;
-        };
-      };
+      # Authentication prompts are handled by Noctalia v5's built-in polkit agent
+      # (`[shell].polkit_agent = true` in ~/dian.files/configs/noctalia/settings.toml).
 
       environment.systemPackages = [
         pkgs.libsecret
