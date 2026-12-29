@@ -1,7 +1,34 @@
 {
   flake.modules.nixos.host-tuf-a16 =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     let
+      # Mirrors dian.files/system/keyd/touchpad_toggle.sh (ASUS WMI Fn+F10 -> f21)
+      touchpadToggle = pkgs.writeShellScript "touchpad-toggle" ''
+        set -euo pipefail
+
+        TOUCHPAD_PATH=$(${pkgs.findutils}/bin/find /sys/devices -name "inhibited" -path "*input*" 2>/dev/null | while read -r f; do
+          name_file="''${f%/*}/name"
+          if [[ -f "$name_file" ]] && ${pkgs.gnugrep}/bin/grep -qi touchpad "$name_file"; then
+            echo "$f"
+            break
+          fi
+        done | ${pkgs.coreutils}/bin/head -1)
+
+        if [[ -z "$TOUCHPAD_PATH" ]] || [[ ! -f "$TOUCHPAD_PATH" ]]; then
+          ${pkgs.util-linux}/bin/logger -t "keyd-touchpad" "Touchpad inhibited file not found"
+          exit 1
+        fi
+
+        CURRENT=$(cat "$TOUCHPAD_PATH")
+        if [[ "$CURRENT" = "0" ]]; then
+          echo 1 > "$TOUCHPAD_PATH"
+          ${pkgs.util-linux}/bin/logger -t "keyd-touchpad" "Touchpad disabled"
+        else
+          echo 0 > "$TOUCHPAD_PATH"
+          ${pkgs.util-linux}/bin/logger -t "keyd-touchpad" "Touchpad enabled"
+        fi
+      '';
+
       # Root-owned helper for 3-tier CPU power/frequency tuning on FA608UM:
       #   - `battery`: 18W PL1 / 25W PL2 via asus-armoury (falls back to 3.0 GHz cap if -EBUSY)
       #   - `cap`/`gaming`: 40W PL1 / 50W PL2 via asus-armoury + 4.2 GHz frequency cap
@@ -123,6 +150,19 @@
       programs.gamemode.settings.custom = {
         start = "/run/wrappers/bin/sudo /usr/local/bin/cpu-freq-cap cap";
         end = "/run/wrappers/bin/sudo /usr/local/bin/cpu-freq-cap reset";
+      };
+
+      # ASUS-specific keyd hotkeys: Fn+F10 touchpad toggle (`f21`) & TUF A16 Copilot key
+      services.keyd.keyboards.default.settings = {
+        main.f21 = "command(${touchpadToggle})";
+        "meta+shift".f23 = "rightmeta";
+      };
+
+      # Allow keyd's f21 touchpad-toggle command to write `/sys/devices/.../inhibited`
+      # without relaxing NoNewPrivileges / RestrictSUIDSGID hardening
+      systemd.services.keyd.serviceConfig = {
+        ProtectKernelTunables = lib.mkForce false;
+        ReadWritePaths = [ "/sys/devices" ];
       };
 
       security.sudo.extraRules = [
