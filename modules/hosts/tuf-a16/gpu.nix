@@ -21,8 +21,9 @@
       hardware.graphics = {
         enable = true;
         enable32Bit = true;
+        # Mesa is already included by `hardware.graphics.enable = true`; keep
+        # `nvidia-vaapi-driver` available for explicit `LIBVA_DRIVER_NAME=nvidia` offload.
         extraPackages = with pkgs; [
-          mesa
           nvidia-vaapi-driver
         ];
       };
