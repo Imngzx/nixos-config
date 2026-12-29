@@ -21,15 +21,15 @@
 
         gamescope.enable = true;
 
-        # GameMode elevates PPD to `performance` during gaming
-        # (Host-specific CPU freq hooks live in modules/hosts/<host>/asus-and-power.nix)
+        # GameMode elevates PPD to `performance` over D-Bus during gaming
+        # (omit `desiredgov` so it never fights PPD / `amd-pstate-epp` active mode;
+        # host-specific CPU freq hooks live in modules/hosts/<host>/asus-and-power.nix)
         gamemode = {
           enable = true;
           enableRenice = true;
           settings = {
             general = {
               renice = 10;
-              desiredgov = "performance";
             };
           };
         };
