@@ -25,7 +25,7 @@
 - **DE-less Wayland stack (no KDE Plasma DE):** `greetd` + `noctalia-greeter`, `umbriel`, `xdg-desktop-portal-umbriel`, `noctalia` v5, and `luciole` (both default file manager and `FileChooser` portal backend).
 - **Excluded packages:** Do NOT add `rex`, `herdr`, `herdr-app`, `dolphin`, or `firefox` (Helium Browser is used instead; Okular is the only standalone KDE PDF app).
 - **CachyOS stack:** `pkgs.linuxPackages_cachyos` + `nvidiaPackages.cachyos` (`open = true`) + `ananicy-rules-cachyos_git` + `proton-cachyos-bin_x86_64_v3` via `chaotic-cx/nyx`, paired with `services.scx-loader` (`scx_cake`) and `modules/core/cachyos-optimizations.nix`.
-- **Hybrid GPU (`tuf-a16`):** Keep `hardware.nvidia.dynamicBoost.enable = false` until `D3cold` (`suspended`) is verified on real hardware; `services.cardwired.enable = true` owns the `lsm=...,bpf` kernel param (do not duplicate `lsm=` in `boot.nix`).
+- **Hybrid GPU (`tuf-a16`):** Keep `hardware.nvidia.dynamicBoost.enable = false` until `D3cold` (`suspended`) is verified on real hardware; `services.cardwired.enable = true` owns the `lsm=...,bpf` kernel param (do not duplicate `lsm=` in `boot.nix`). Keep the NVIDIA `s2idle` suspend fixes in `gpu.nix` (`NVreg_EnableS0ixPowerManagement=1`, `NVreg_TemporaryFilePath=/var/tmp`, and `SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false` on `systemd-suspend` / `systemd-suspend-then-hibernate`) to prevent `nv_drm_atomic_commit` flip timeouts on sleep.
 - **Compiler priority:** `clang` uses `lib.setPrio 15` in `modules/software/dev.nix` so it never collides with `gcc` (`priority = 10`) on `bin/cc` / `bin/c++`.
 - **Dual-boot safety:** Never add `disko` or destructive partitioning scripts unless explicitly requested.
 

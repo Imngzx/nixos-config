@@ -19,8 +19,8 @@ Built as a **standalone system-level NixOS config**, kept completely separate fr
   - `umbriel` + `xdg-desktop-portal-umbriel` + `noctalia` v5 + **`luciole`** (main file manager & FileChooser)
   - `neovim` (nightly), `yazi`, `ghostty`, `sonora` (nightly), `zvm`
 - **Hardware & Power (`modules/hosts/tuf-a16/`):**
-  - `nvidia-open` (Blackwell) + `cardwire` (eBPF + `bpf` LSM) for `D3cold` sleep; `nvidia-powerd` kept opt-in (`false`).
-  - `power-profiles-daemon` + `asusd` (profile auto-switching disabled in `asusd.ron`, battery limit 80%) + `gamemode` 4.2 GHz `cpu-freq-cap` helper.
+  - `nvidia-open` (Blackwell) + `cardwire` (eBPF + `bpf` LSM, `battery_auto_switch` + `external_display_auto_switch`) for `D3cold` sleep + S0ix (`s2idle`) suspend fix; `nvidia-powerd` kept opt-in (`false`).
+  - `power-profiles-daemon` + `asusd` (profile auto-switching disabled in `asusd.ron`, battery limit 80%, `PanelOverdrive: 1`) + `gamemode` 4.2 GHz `cpu-freq-cap` helper.
   - Intel AX210 (`iwlwifi power_save=0`, `iwlmvm power_scheme=1`, NetworkManager `wifi.powersave = false`).
   - `keyd` (mirrors `dian.files` layout + `Fn+F10` touchpad toggle + Copilot key remap) + `fcitx5` (`chinese-addons`, `rime`, `mozc`) + `OpenTabletDriver`.
 
@@ -79,7 +79,14 @@ modules/
 
    Remember to create `configs/umbriel/machines/tuf-a16.toml` and set `profile="balanced"` on AC in `battery-mode.sh`.
 
-5. **First-boot verification:**
+5. **Set hardware GPU MUX to Hybrid (BIOS/NVRAM, one-time):**
+
+   ```bash
+   asusctl armoury set gpu_mux_mode 1
+   # then reboot so the built-in display moves to the AMD 780M iGPU
+   ```
+
+6. **First-boot verification:**
    - `cat /sys/kernel/security/lsm` (confirm `bpf` is present)
    - `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` (confirm `suspended` / `D3cold`)
    - `cat /sys/module/iwlwifi/parameters/power_save` (`N`) & `cat /sys/module/iwlmvm/parameters/power_scheme` (`1`)
