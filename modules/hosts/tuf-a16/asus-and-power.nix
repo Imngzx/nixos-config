@@ -256,15 +256,8 @@
       # Watch power-profiles-daemon over D-Bus to apply per-profile CPU PPT + boost
       systemd.services.ppd-power-tuning = {
         description = "Apply ASUS CPU PPT wattage and boost per power-profiles-daemon profile";
-        after = [
-          "power-profiles-daemon.service"
-          "asusd.service"
-          "upower.service"
-        ];
-        wants = [
-          "power-profiles-daemon.service"
-          "upower.service"
-        ];
+        after = [ "dbus.service" ];
+        wants = [ "dbus.service" ];
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
           Type = "simple";
