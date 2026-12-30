@@ -76,7 +76,7 @@
 
         case "''${1:-}" in
           battery)
-            if ! try_set_ppt 18 25; then
+            if ! try_set_ppt 20 40; then
               set_max_freq 3000000
             fi
             ;;
@@ -93,6 +93,111 @@
             exit 1
             ;;
         esac
+      '';
+
+      # Event-driven PPD profile watcher: applies per-profile CPU PPT limits & boost
+      #   - `power-saver`:  20W PL1 / 40W peak (PL2/PL3), boost off
+      #   - `balanced`:     40W PL1 / 60W peak (PL2/PL3), boost on
+      #   - `performance`:  50W PL1 / 70W peak (PL2/PL3), boost on (PPD sets EPP performance)
+      # Re-applies on boot, PPD ActiveProfile changes, AC/DC transitions, and resume from sleep.
+      ppdPowerTuning = pkgs.writeShellScript "ppd-power-tuning" ''
+        set -euo pipefail
+
+        ARMOURY="/sys/class/firmware-attributes/asus-armoury/attributes"
+        BOOST="/sys/devices/system/cpu/cpufreq/boost"
+        PPCTL="${pkgs.power-profiles-daemon}/bin/powerprofilesctl"
+        DBUS_MON="${pkgs.dbus}/bin/dbus-monitor"
+        SLEEP="${pkgs.coreutils}/bin/sleep"
+
+        set_ppt_clamped() {
+          local attr="$1"
+          local target="$2"
+          local dir="$ARMOURY/$attr"
+          [[ -w "$dir/current_value" ]] || return 0
+
+          local val="$target"
+          local min="" max=""
+          [[ -r "$dir/min_value" ]] && min=$(< "$dir/min_value")
+          [[ -r "$dir/max_value" ]] && max=$(< "$dir/max_value")
+
+          if [[ "$min" =~ ^[0-9]+$ ]] && (( val < min )); then
+            val="$min"
+          fi
+          if [[ "$max" =~ ^[0-9]+$ ]] && (( val > max )); then
+            val="$max"
+          fi
+
+          if ! printf '%s\n' "$val" > "$dir/current_value" 2>/dev/null; then
+            echo "ppd-power-tuning: failed to write $attr=$val" >&2
+          fi
+        }
+
+        apply_profile() {
+          local profile="$1"
+          local pl1 pl2 pl3 boost
+          case "$profile" in
+            power-saver)
+              pl1=20; pl2=40; pl3=40; boost=0
+              ;;
+            balanced)
+              pl1=40; pl2=60; pl3=60; boost=1
+              ;;
+            performance)
+              pl1=50; pl2=70; pl3=70; boost=1
+              ;;
+            *)
+              return 0
+              ;;
+          esac
+
+          set_ppt_clamped ppt_pl1_spl "$pl1"
+          set_ppt_clamped ppt_pl2_sppt "$pl2"
+          set_ppt_clamped ppt_pl3_fppt "$pl3"
+
+          if [[ -w "$BOOST" ]]; then
+            printf '%s\n' "$boost" > "$BOOST" 2>/dev/null || true
+          fi
+
+          echo "ppd-power-tuning: applied profile=$profile (PL1=''${pl1}W PL2=''${pl2}W PL3=''${pl3}W boost=$boost)"
+        }
+
+        apply_current() {
+          local profile=""
+          profile=$("$PPCTL" get 2>/dev/null || true)
+          if [[ -n "$profile" ]]; then
+            apply_profile "$profile"
+            return 0
+          fi
+          return 1
+        }
+
+        # Wait briefly for power-profiles-daemon D-Bus readiness at boot
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+          if apply_current; then
+            break
+          fi
+          "$SLEEP" 0.5
+        done
+
+        # Single zero-polling D-Bus monitor for PPD profile changes, AC/DC plug/unplug, and sleep resume
+        in_prepare_for_sleep=0
+        "$DBUS_MON" --system \
+          "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path='/org/freedesktop/UPower/PowerProfiles'" \
+          "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path='/org/freedesktop/UPower'" \
+          "type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'" | while IFS= read -r line; do
+          if [[ "$line" == *"member=PrepareForSleep"* ]]; then
+            in_prepare_for_sleep=1
+          elif (( in_prepare_for_sleep == 1 )) && [[ "$line" == *"boolean false"* ]]; then
+            in_prepare_for_sleep=0
+            "$SLEEP" 1
+            apply_current || true
+          elif (( in_prepare_for_sleep == 1 )) && [[ "$line" == *"boolean true"* ]]; then
+            in_prepare_for_sleep=0
+          elif [[ "$line" == *'string "ActiveProfile"'* || "$line" == *'string "OnBattery"'* ]]; then
+            "$SLEEP" 0.3
+            apply_current || true
+          fi
+        done
       '';
     in
     {
@@ -147,6 +252,31 @@
       systemd.tmpfiles.rules = [
         "L+ /usr/local/bin/cpu-freq-cap - - - - ${cpuFreqCap}/bin/cpu-freq-cap"
       ];
+
+      # Watch power-profiles-daemon over D-Bus to apply per-profile CPU PPT + boost
+      systemd.services.ppd-power-tuning = {
+        description = "Apply ASUS CPU PPT wattage and boost per power-profiles-daemon profile";
+        after = [
+          "power-profiles-daemon.service"
+          "asusd.service"
+          "upower.service"
+        ];
+        wants = [
+          "power-profiles-daemon.service"
+          "upower.service"
+        ];
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          Type = "simple";
+          ExecStart = "${ppdPowerTuning}";
+          Restart = "on-failure";
+          RestartSec = "3s";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+          PrivateNetwork = true;
+          ProtectHome = true;
+        };
+      };
 
       # Wire 4.2 GHz CPU freq cap into Feral GameMode hooks for FA608UM
       programs.gamemode.settings.custom = {
