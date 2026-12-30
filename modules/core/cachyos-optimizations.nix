@@ -118,10 +118,17 @@
         '';
 
         # Ananicy-cpp with Bleeding-Edge CachyOS Rules (Chaotic-Nyx)
+        # Disable cgroup_realtime_workaround: CONFIG_RT_GROUP_SCHED is disabled
+        # on the CachyOS kernel, and moving LowLatency_RT processes (e.g. umbriel,
+        # noctalia) to the root cgroup (0::/) breaks systemd user unit detection
+        # and Umbriel's transient app scope isolation when launched via greetd.
         ananicy = {
           enable = true;
           package = pkgs.ananicy-cpp;
           rulesProvider = pkgs.ananicy-rules-cachyos_git;
+          settings = {
+            cgroup_realtime_workaround = false;
+          };
         };
 
         # sched_ext Userspace Scheduler (`scx_cake` via scx-loader)
