@@ -19,7 +19,7 @@
         settings = {
           cursor = {
             size = 24;
-            path = "${pkgs.bibata-cursors}/share/icons/Bibata-Modern-Ice";
+            path = "${pkgs.bibata-cursors}/share/icons";
           };
           keyboard.layout = "us";
         };
