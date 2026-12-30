@@ -29,6 +29,7 @@
         go
         rustup
         lua-language-server
+        tree-sitter
         nodejs
         yarn
         bun
