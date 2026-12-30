@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   flake.modules.nixos.host-tuf-a16 =
-    { config, pkgs, ... }:
+    { config, lib, pkgs, ... }:
     {
       imports = [
         inputs.cardwire.nixosModules.default
@@ -14,7 +14,22 @@
       # Load amdgpu + nvidia; keep AMD as primary compositor/VA-API GPU so RTX 5060
       # can sleep in D3cold on battery.
       boot.kernelParams = [ "pci=realloc=on" ];
- services.xserver.videoDrivers = [
+
+      # S0ix (`s2idle`) power management for NVIDIA Open 620.x on FA608UM + VRAM dump path
+      boot.extraModprobeConfig = ''
+        options nvidia NVreg_EnableS0ixPowerManagement=1 NVreg_TemporaryFilePath=/var/tmp
+      '';
+
+      # Prevent systemd from freezing Wayland compositor (`umbriel`) before `nvidia-drm`
+      # finishes tearing down display heads on suspend (fixes `Flip event timeout on head 0/1`)
+      systemd.services.systemd-suspend.serviceConfig.Environment = [
+        "SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false"
+      ];
+      systemd.services.systemd-suspend-then-hibernate.serviceConfig.Environment = [
+        "SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false"
+      ];
+
+      services.xserver.videoDrivers = [
         "amdgpu"
         "nvidia"
       ];
@@ -63,8 +78,15 @@
       };
 
       # --- Cardwire (OGC eBPF + BPF LSM hybrid GPU manager; replaces supergfxctl) ---
-      # Requires `lsm=...,bpf` in boot.kernelParams (configured automatically by cardwire)
-      services.cardwired.enable = true;
+      # Requires `lsm=...,bpf` in boot.kernelParams (configured automatically by cardwired)
+      services.cardwired = {
+        enable = true;
+        settings = {
+          battery_auto_switch = true;
+          battery_auto_switch_mode = "hybrid";
+          external_display_auto_switch = true;
+        };
+      };
 
       environment.systemPackages = with pkgs; [
         vulkan-tools
