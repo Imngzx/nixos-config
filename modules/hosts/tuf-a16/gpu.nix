@@ -13,7 +13,8 @@
 
       # Load amdgpu + nvidia; keep AMD as primary compositor/VA-API GPU so RTX 5060
       # can sleep in D3cold on battery.
-      services.xserver.videoDrivers = [
+      boot.kernelParams = [ "pci=realloc=on" ];
+ services.xserver.videoDrivers = [
         "amdgpu"
         "nvidia"
       ];
@@ -55,8 +56,8 @@
             enableOffloadCmd = true; # Provides `nvidia-offload`
           };
           # Verify with `lspci -d ::03xx` on first boot (NOTE: NixOS uses DECIMAL, not hex!
-          # e.g. lspci `c5:00.0` -> `PCI:197:0:0`, `65:00.0` -> `PCI:101:0:0`):
-          amdgpuBusId = "PCI:101:0:0";
+          # e.g. lspci `c5:00.0` -> `PCI:197:0:0`, `65:00.0` -> `PCI:6:0:0`):
+          amdgpuBusId = "PCI:6:0:0";
           nvidiaBusId = "PCI:1:0:0";
         };
       };
