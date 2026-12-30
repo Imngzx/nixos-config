@@ -280,6 +280,20 @@
         "L+ /usr/local/bin/cpu-freq-cap - - - - ${cpuFreqCap}/bin/cpu-freq-cap"
       ];
 
+      # Windows Dynamic Lighting (HID LampArray) leaves the FA608 ITE51368 (0B05:19B6)
+      # I2C-HID keyboard controller out of autonomous/EC mode across reboots, disabling
+      # both asusctl and Fn backlight keys. Send feature report 0x46=1 (70,1) on boot.
+      systemd.services.asus-kbd-autonomous-mode = {
+        description = "Restore ASUS FA608 ITE51368 keyboard controller to autonomous EC mode";
+        after = [ "asusd.service" ];
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${pkgs.hidapitester}/bin/hidapitester --vidpid 0B05/19B6 --open --send-feature 70,1";
+        };
+      };
+
       # Watch power-profiles-daemon over D-Bus to apply per-profile CPU PPT + boost
       systemd.services.ppd-power-tuning = {
         description = "Apply ASUS CPU PPT wattage and boost per power-profiles-daemon profile";
