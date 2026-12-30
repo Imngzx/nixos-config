@@ -277,11 +277,32 @@
         end = "/run/wrappers/bin/sudo /usr/local/bin/cpu-freq-cap reset";
       };
 
-      # ASUS-specific keyd hotkeys: Fn+F10 touchpad toggle (`f21`) & TUF A16 Copilot key
+      # ASUS-specific keyd hotkeys: Fn+F10 touchpad toggle (`f21`) & TUF A16 Copilot key.
+      # On FA608UMI, Fn+F10 also emits a synthetic LeftCtrl+LeftMeta+0x76 (F24) chord on
+      # atkbd; absorb it in `lctrl_absorb` / `meta` so `leftcontrol = capslock` never fires.
       services.keyd.keyboards.default.settings = {
-        main.f21 = "command(${touchpadToggle})";
+        main = {
+          f21 = "command(${touchpadToggle})";
+          f24 = "noop";
+          leftcontrol = lib.mkForce "overload(lctrl_absorb, capslock)";
+        };
+        lctrl_absorb = {
+          leftmeta = "noop";
+          f24 = "noop";
+        };
+        meta = {
+          leftcontrol = "noop";
+          f24 = "noop";
+        };
         "meta+shift".f23 = "rightmeta";
       };
+
+      # Map Fn+F10's synthetic atkbd scancode 0x76 to F24 instead of systemd's `reserved`
+      # so atkbd stops logging "Unknown key pressed (code 0x76)"; keyd drops `f24` above.
+      services.udev.extraHwdb = ''
+        evdev:atkbd:dmi:bvn*:bvr*:bd*:svnASUS:pnTUFGamingA16*:*
+         KEYBOARD_KEY_76=f24
+      '';
 
       # Allow keyd's f21 touchpad-toggle command to write `/sys/devices/.../inhibited`
       # without relaxing NoNewPrivileges / RestrictSUIDSGID hardening
