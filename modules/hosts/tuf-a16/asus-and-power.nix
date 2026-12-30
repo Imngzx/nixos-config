@@ -104,10 +104,21 @@
         set -euo pipefail
 
         ARMOURY="/sys/class/firmware-attributes/asus-armoury/attributes"
-        BOOST="/sys/devices/system/cpu/cpufreq/boost"
+        GLOBAL_BOOST="/sys/devices/system/cpu/cpufreq/boost"
         PPCTL="${pkgs.power-profiles-daemon}/bin/powerprofilesctl"
         DBUS_MON="${pkgs.dbus}/bin/dbus-monitor"
         SLEEP="${pkgs.coreutils}/bin/sleep"
+
+        set_boost() {
+          local val="$1"
+          # Keep global boost=1 so power-profiles-daemon can write per-policy boost without -EINVAL
+          if [[ -w "$GLOBAL_BOOST" ]]; then
+            printf '1\n' > "$GLOBAL_BOOST" 2>/dev/null || true
+          fi
+          for f in /sys/devices/system/cpu/cpufreq/policy*/boost; do
+            [[ -w "$f" ]] && printf '%s\n' "$val" > "$f" 2>/dev/null || true
+          done
+        }
 
         set_ppt_clamped() {
           local attr="$1"
@@ -153,10 +164,7 @@
           set_ppt_clamped ppt_pl1_spl "$pl1"
           set_ppt_clamped ppt_pl2_sppt "$pl2"
           set_ppt_clamped ppt_pl3_fppt "$pl3"
-
-          if [[ -w "$BOOST" ]]; then
-            printf '%s\n' "$boost" > "$BOOST" 2>/dev/null || true
-          fi
+          set_boost "$boost"
 
           echo "ppd-power-tuning: applied profile=$profile (PL1=''${pl1}W PL2=''${pl2}W PL3=''${pl3}W boost=$boost)"
         }
