@@ -242,10 +242,29 @@
         };
       };
 
-      environment.systemPackages = [
-        pkgs.asusctl # Includes both `asusctl` and `rog-control-center`
-        cpuFreqCap
-      ];
+      environment = {
+        # asusctl 6.5.0's bundled aura_support.ron lacks FA608UMI and falls back to Static only.
+        # Note: nixpkgs `services.asusd.userLedModesConfig` writes the older hyphenated path
+        # `asusd-user-ledmodes.ron`, whereas asusd 6.5.0 reads `asusd_user_ledmodes.ron`.
+        etc."asusd/asusd_user_ledmodes.ron".text = ''
+          ([
+              (
+                  device_name: "FA608UMI",
+                  product_id: "",
+                  layout_name: "fa608",
+                  basic_modes: [Static, Breathe, RainbowCycle, Pulse],
+                  basic_zones: [],
+                  advanced_type: r#None,
+                  power_zones: [Keyboard],
+              ),
+          ])
+        '';
+
+        systemPackages = [
+          pkgs.asusctl # Includes both `asusctl` and `rog-control-center`
+          cpuFreqCap
+        ];
+      };
 
       # Expose `/run/current-system/sw/bin/cpu-freq-cap` and symlink at `/usr/local/bin/cpu-freq-cap`
       # so existing `~/.config/gamemode.ini` works unchanged, with NOPASSWD sudoers rule.
