@@ -38,7 +38,7 @@
 
         # Media & streaming
         pkgs.mpv
-        pkgs.ffmpeg-full
+        pkgs.ffmpeg
         pkgs.obs-studio
 
         # Communication
