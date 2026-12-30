@@ -25,6 +25,11 @@
       };
 
       environment.systemPackages = [
+        # Compatibility alias for dotfiles/keybinds expecting `helium-browser` (Arch/AUR name)
+        (pkgs.writeShellScriptBin "helium-browser" ''
+          exec helium "$@"
+        '')
+
         # Bleeding-edge Sonora music client
         inputs.sonora.packages.${system}.default
 
@@ -38,6 +43,7 @@
 
         # Communication
         pkgs.telegram-desktop
+        pkgs.discord
       ];
     };
 }
