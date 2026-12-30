@@ -129,7 +129,9 @@
                 profile_performance_epp: Performance,
                 ac_profile_tunings: {},
                 dc_profile_tunings: {},
-                armoury_settings: {},
+                armoury_settings: {
+                    PanelOverdrive: 1,
+                },
             )
           '';
         };
