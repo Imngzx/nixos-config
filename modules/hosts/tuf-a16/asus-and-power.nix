@@ -207,6 +207,17 @@
           fi
         done
       '';
+
+      # Idempotently disable spurious ACPI wakeup sources (RTX 5060/HDMI GPP0, Ethernet GPP2,
+      # AMD USB XHC0/1/3/4) so s2idle doesn't immediately wake on AC + external HDMI.
+      disableSpuriousWakeup = pkgs.writeShellScript "disable-spurious-acpi-wakeup" ''
+        set -euo pipefail
+        for dev in GPP0 GPP2 XHC0 XHC1 XHC3 XHC4; do
+          if ${pkgs.gnugrep}/bin/grep -q "^''${dev}[[:space:]].*\*enabled" /proc/acpi/wakeup; then
+            printf '%s\n' "$dev" > /proc/acpi/wakeup
+          fi
+        done
+      '';
     in
     {
       # ============================================================================
@@ -291,6 +302,17 @@
           Type = "oneshot";
           RemainAfterExit = true;
           ExecStart = "${pkgs.hidapitester}/bin/hidapitester --vidpid 0B05/19B6 --open --send-feature 70,1";
+        };
+      };
+
+      # Disable spurious ACPI wakeup triggers (GPU/HDMI GPP0, Ethernet GPP2, USB XHC*)
+      systemd.services.disable-spurious-acpi-wakeup = {
+        description = "Disable spurious ACPI wakeup sources for reliable s2idle suspend";
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${disableSpuriousWakeup}";
         };
       };
 
