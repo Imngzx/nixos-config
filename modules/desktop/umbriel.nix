@@ -61,6 +61,9 @@
         tumbler.enable = true;
       };
 
+      # DDC/CI external monitor brightness support for Noctalia (`enable_ddcutil = true`)
+      hardware.i2c.enable = true;
+
       # D-Bus & Wayland helpers expected in a DE-less session
       programs.dconf.enable = true;
 
@@ -74,6 +77,7 @@
         luciolePkg
         pkgs.libnotify
         pkgs.brightnessctl
+        pkgs.ddcutil
         pkgs.playerctl
         pkgs.wl-clipboard
         pkgs.cliphist

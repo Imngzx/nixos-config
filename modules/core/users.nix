@@ -25,6 +25,7 @@
           "networkmanager"
           "video"
           "render"
+          "i2c"
           "input"
           "audio"
           "gamemode"
