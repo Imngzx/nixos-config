@@ -59,6 +59,9 @@
         pciutils
         usbutils
         resvg
+        poppler-utils
+        ffmpegthumbnailer
+        imagemagick
         lz4
         zstd
         ntfs3g
