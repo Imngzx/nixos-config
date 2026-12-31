@@ -52,10 +52,10 @@ in
       boot.kernelPackages = pkgs.linuxPackages_cachyos;
       hardware.cpu.amd.updateMicrocode = true;
 
-      # Bluetooth (AX210 combo card; Noctalia handles Bluetooth UI)
+      # Bluetooth (AX210 combo card; Noctalia handles Bluetooth UI — stay powered off until toggled)
       hardware.bluetooth = {
         enable = true;
-        powerOnBoot = true;
+        powerOnBoot = false;
       };
     };
 }
