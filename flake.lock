@@ -467,11 +467,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798630429,
-        "narHash": "sha256-zXvzj4Qy99UpkgvCYZ3P68fiW5kUuENED4HZzLGAy6A=",
+        "lastModified": 1798713414,
+        "narHash": "sha256-/mTgLfHFb+AHXa8+CIHOGb5UYjbmrdGUlrEXMbywhqA=",
         "owner": "sonorahq",
         "repo": "sonora",
-        "rev": "3e56daa0f13c65fff285cad05cfd310d69f49fa6",
+        "rev": "e31f221d17cdae6eda3aa3e14b72969a9f49dfd7",
         "type": "github"
       },
       "original": {
@@ -487,11 +487,11 @@
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
-        "lastModified": 1798681805,
-        "narHash": "sha256-/X4QJXWVyYDxWPuRsjGcxuV35lzZEVmjxbJ2R8NvN3g=",
+        "lastModified": 1798727132,
+        "narHash": "sha256-wiLWRVEDS1y1NKmuGt35tACXZrHQ/PhpX5+a69Kwx/U=",
         "owner": "noctalia-dev",
         "repo": "umbriel",
-        "rev": "71e0de9be2e27ff4e9d23d84d05cf1f8eb5f8a65",
+        "rev": "f94c4a02d818ba754fc82126fb28ee1a47b5f65f",
         "type": "github"
       },
       "original": {
