@@ -29,85 +29,22 @@
         fi
       '';
 
-      # Root-owned helper for 3-tier CPU power/frequency tuning on FA608UM:
-      #   - `battery`: 18W PL1 / 25W PL2 via asus-armoury (falls back to 3.0 GHz cap if -EBUSY)
-      #   - `cap`/`gaming`: 40W PL1 / 50W PL2 via asus-armoury + 4.2 GHz frequency cap
-      #   - `reset`: restores full unlocked clocks & default PPT for `balanced` compiling
-      cpuFreqCap = pkgs.writeShellScriptBin "cpu-freq-cap" ''
-        set -euo pipefail
-
-        ARMOURY="/sys/class/firmware-attributes/asus-armoury/attributes"
-
-        try_set_ppt() {
-          local pl1="$1"
-          local pl2="$2"
-          local ok=0
-          if [[ -w "$ARMOURY/ppt_pl1_spl/current_value" ]]; then
-            if echo "$pl1" > "$ARMOURY/ppt_pl1_spl/current_value" 2>/dev/null; then
-              ok=1
-            fi
-          fi
-          if [[ -w "$ARMOURY/ppt_pl2_sppt/current_value" ]]; then
-            echo "$pl2" > "$ARMOURY/ppt_pl2_sppt/current_value" 2>/dev/null || true
-          fi
-          return $(( ok == 1 ? 0 : 1 ))
-        }
-
-        reset_ppt() {
-          for attr in ppt_pl1_spl ppt_pl2_sppt; do
-            if [[ -r "$ARMOURY/$attr/default_value" && -w "$ARMOURY/$attr/current_value" ]]; then
-              cat "$ARMOURY/$attr/default_value" > "$ARMOURY/$attr/current_value" 2>/dev/null || true
-            fi
-          done
-        }
-
-        set_max_freq() {
-          local khz="$1"
-          for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
-            echo "$khz" > "$f"
-          done
-        }
-
-        reset_max_freq() {
-          for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
-            cat "''${f%scaling_max_freq}cpuinfo_max_freq" > "$f"
-          done
-        }
-
-        case "''${1:-}" in
-          battery)
-            if ! try_set_ppt 20 40; then
-              set_max_freq 3000000
-            fi
-            ;;
-          cap|gaming)
-            try_set_ppt 40 50 || true
-            set_max_freq 4200000
-            ;;
-          reset)
-            reset_ppt
-            reset_max_freq
-            ;;
-          *)
-            echo "Usage: $0 {battery|cap|gaming|reset}" >&2
-            exit 1
-            ;;
-        esac
-      '';
-
-      # Event-driven PPD profile watcher: applies per-profile CPU PPT limits & boost
+      # Single source of truth for ASUS CPU PPT limits & per-policy boost (serialized via flock).
+      #   - Gaming active (`/run/ppd-power-tuning-gaming`): 40W PL1 / 50W peak, boost on
       #   - `power-saver`:  20W PL1 / 40W peak (PL2/PL3), boost off
       #   - `balanced`:     40W PL1 / 60W peak (PL2/PL3), boost on
       #   - `performance`:  50W PL1 / 70W peak (PL2/PL3), boost on (PPD sets EPP performance)
-      # Re-applies on boot, PPD ActiveProfile changes, AC/DC transitions, and resume from sleep.
-      ppdPowerTuning = pkgs.writeShellScript "ppd-power-tuning" ''
+      ppdApplyPower = pkgs.writeShellScript "ppd-apply-power" ''
         set -euo pipefail
 
         ARMOURY="/sys/class/firmware-attributes/asus-armoury/attributes"
         GLOBAL_BOOST="/sys/devices/system/cpu/cpufreq/boost"
+        GAMING_FLAG="/run/ppd-power-tuning-gaming"
+        LOCK_FILE="/run/ppd-power-tuning.lock"
         PPCTL="${pkgs.power-profiles-daemon}/bin/powerprofilesctl"
-        DBUS_MON="${pkgs.dbus}/bin/dbus-monitor"
-        SLEEP="${pkgs.coreutils}/bin/sleep"
+
+        exec 9>"$LOCK_FILE"
+        ${pkgs.util-linux}/bin/flock 9
 
         set_boost() {
           local val="$1"
@@ -143,10 +80,14 @@
           fi
         }
 
-        apply_profile() {
-          local profile="$1"
-          local pl1 pl2 pl3 boost
-          case "$profile" in
+        local_mode=""
+        pl1="" pl2="" pl3="" boost=""
+        if [[ -f "$GAMING_FLAG" ]]; then
+          local_mode="gaming"
+          pl1=40; pl2=50; pl3=50; boost=1
+        else
+          local_mode=$("$PPCTL" get 2>/dev/null || true)
+          case "$local_mode" in
             power-saver)
               pl1=20; pl2=40; pl3=40; boost=0
               ;;
@@ -157,31 +98,79 @@
               pl1=50; pl2=70; pl3=70; boost=1
               ;;
             *)
-              return 0
+              exit 1
               ;;
           esac
+        fi
 
-          set_ppt_clamped ppt_pl1_spl "$pl1"
-          set_ppt_clamped ppt_pl2_sppt "$pl2"
-          set_ppt_clamped ppt_pl3_fppt "$pl3"
-          set_boost "$boost"
+        set_ppt_clamped ppt_pl1_spl "$pl1"
+        set_ppt_clamped ppt_pl2_sppt "$pl2"
+        set_ppt_clamped ppt_pl3_fppt "$pl3"
+        set_boost "$boost"
 
-          echo "ppd-power-tuning: applied profile=$profile (PL1=''${pl1}W PL2=''${pl2}W PL3=''${pl3}W boost=$boost)"
+        echo "ppd-power-tuning: applied mode=$local_mode (PL1=''${pl1}W PL2=''${pl2}W PL3=''${pl3}W boost=$boost)"
+      '';
+
+      # Root-owned helper for CPU frequency & gaming PPT coordination on FA608UM:
+      #   - `battery`: clears gaming override and re-applies PPD PPT (falls back to 3.0 GHz cap if armoury unavailable)
+      #   - `cap`/`gaming`: marks gaming active (40W PL1 / 50W peak via ppdApplyPower) + 4.2 GHz frequency cap
+      #   - `reset`: clears gaming override, restores unlocked clocks, and re-applies active PPD profile PPT
+      cpuFreqCap = pkgs.writeShellScriptBin "cpu-freq-cap" ''
+        set -euo pipefail
+
+        ARMOURY="/sys/class/firmware-attributes/asus-armoury/attributes"
+        GAMING_FLAG="/run/ppd-power-tuning-gaming"
+
+        set_max_freq() {
+          local khz="$1"
+          for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
+            printf '%s\n' "$khz" > "$f"
+          done
         }
 
-        apply_current() {
-          local profile=""
-          profile=$("$PPCTL" get 2>/dev/null || true)
-          if [[ -n "$profile" ]]; then
-            apply_profile "$profile"
-            return 0
-          fi
-          return 1
+        reset_max_freq() {
+          for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
+            printf '%s\n' "$(< "''${f%scaling_max_freq}cpuinfo_max_freq")" > "$f"
+          done
         }
+
+        case "''${1:-}" in
+          battery)
+            ${pkgs.coreutils}/bin/rm -f "$GAMING_FLAG"
+            if [[ -w "$ARMOURY/ppt_pl1_spl/current_value" ]]; then
+              ${ppdApplyPower} || true
+            else
+              set_max_freq 3000000
+            fi
+            ;;
+          cap|gaming)
+            : > "$GAMING_FLAG"
+            set_max_freq 4200000
+            ${ppdApplyPower} || true
+            ;;
+          reset)
+            ${pkgs.coreutils}/bin/rm -f "$GAMING_FLAG"
+            reset_max_freq
+            ${ppdApplyPower} || true
+            ;;
+          *)
+            echo "Usage: $0 {battery|cap|gaming|reset}" >&2
+            exit 1
+            ;;
+        esac
+      '';
+
+      # Event-driven PPD profile watcher: delegates to `ppdApplyPower` on boot,
+      # PPD ActiveProfile changes, AC/DC transitions, and resume from sleep.
+      ppdPowerTuning = pkgs.writeShellScript "ppd-power-tuning" ''
+        set -euo pipefail
+
+        DBUS_MON="${pkgs.dbus}/bin/dbus-monitor"
+        SLEEP="${pkgs.coreutils}/bin/sleep"
 
         # Wait briefly for power-profiles-daemon D-Bus readiness at boot
         for _ in 1 2 3 4 5 6 7 8 9 10; do
-          if apply_current; then
+          if ${ppdApplyPower}; then
             break
           fi
           "$SLEEP" 0.5
@@ -198,12 +187,12 @@
           elif (( in_prepare_for_sleep == 1 )) && [[ "$line" == *"boolean false"* ]]; then
             in_prepare_for_sleep=0
             "$SLEEP" 1
-            apply_current || true
+            ${ppdApplyPower} || true
           elif (( in_prepare_for_sleep == 1 )) && [[ "$line" == *"boolean true"* ]]; then
             in_prepare_for_sleep=0
           elif [[ "$line" == *'string "ActiveProfile"'* || "$line" == *'string "OnBattery"'* ]]; then
             "$SLEEP" 0.3
-            apply_current || true
+            ${ppdApplyPower} || true
           fi
         done
       '';
