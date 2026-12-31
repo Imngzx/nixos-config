@@ -71,7 +71,7 @@
             enableOffloadCmd = true; # Provides `nvidia-offload`
           };
           # Verify with `lspci -d ::03xx` on first boot (NOTE: NixOS uses DECIMAL, not hex!
-          # e.g. lspci `c5:00.0` -> `PCI:197:0:0`, `65:00.0` -> `PCI:6:0:0`):
+          # e.g. lspci `c5:00.0` -> `PCI:197:0:0`, `06:00.0` -> `PCI:6:0:0`):
           amdgpuBusId = "PCI:6:0:0";
           nvidiaBusId = "PCI:1:0:0";
         };
