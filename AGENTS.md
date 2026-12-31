@@ -31,14 +31,17 @@
 
 ## 4. Validation
 
-Always validate after edits (zero errors and zero deprecation warnings):
+Always validate after edits (zero errors and zero deprecation warnings). Prefer `iets` for fast cached evaluation/linting/diffing alongside `nix` (Lix):
 
 ```bash
 nix flake check --no-build
-nix eval .#nixosConfigurations.tuf-a16.config.system.build.toplevel.drvPath
+iets eval .#nixosConfigurations.tuf-a16.config.system.build.toplevel.drvPath
+# Also verify `vm` and `wsl` when editing shared core/desktop/software modules:
+# iets eval .#nixosConfigurations.vm.config.system.build.toplevel.drvPath
+# iets eval .#nixosConfigurations.wsl.config.system.build.toplevel.drvPath
 ```
 
-On the target NixOS machine, use `nh os switch` for daily rebuilds and `nvd` / `iets` to inspect generation diffs.
+On the target NixOS machine, use `nh os switch` for daily rebuilds, `iets diff` to inspect derivation diffs, and `nvd` to inspect generation diffs.
 
 ## 5. Committing
 
