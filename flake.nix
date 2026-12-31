@@ -27,12 +27,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # --- Hybrid GPU Manager (eBPF + BPF LSM) ---
-    cardwire = {
-      url = "github:OpenGamingCollective/cardwire";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # --- Modern Nix Tooling ---
     nix-index-database = {
       url = "github:nix-community/nix-index-database";

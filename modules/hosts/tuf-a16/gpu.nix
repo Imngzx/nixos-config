@@ -1,12 +1,7 @@
-{ inputs, ... }:
 {
   flake.modules.nixos.host-tuf-a16 =
-    { config, lib, pkgs, ... }:
+    { config, pkgs, ... }:
     {
-      imports = [
-        inputs.cardwire.nixosModules.default
-      ];
-
       # ============================================================================
       # Hybrid Graphics: AMD Radeon 780M (iGPU, primary) + NVIDIA RTX 5060 (Blackwell)
       # ============================================================================
