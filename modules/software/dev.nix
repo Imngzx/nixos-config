@@ -30,6 +30,7 @@
         rustup
         lua-language-server
         tree-sitter
+        python3
         nodejs
         yarn
         bun
