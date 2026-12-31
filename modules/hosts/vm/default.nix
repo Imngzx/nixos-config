@@ -39,21 +39,11 @@ in
         m.dev
       ];
 
-      # --- Typed Host Identity ---
+      # --- Typed Host Identity (shared defaults & wiring live in core/_machine-options.nix) ---
       machine = {
-        username = "alice";
-        userDescription = "Alice";
         hostname = "nixos-vm";
-        system = "x86_64-linux";
         stateVersion = "26.11";
-        timeZone = "Asia/Kuala_Lumpur";
-        locale = "en_US.UTF-8";
-        flakePath = "/home/alice/nixos-config";
       };
-
-      nixpkgs.hostPlatform = config.machine.system;
-      networking.hostName = config.machine.hostname;
-      system.stateVersion = config.machine.stateVersion;
 
       # --- VM Kernel & Graphics (VirtIO GPU + VirGL, standard kernel for fast VM builds) ---
       boot.kernelPackages = lib.mkForce pkgs.linuxPackages;

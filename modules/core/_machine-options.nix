@@ -1,13 +1,15 @@
-{ lib, ... }:
+{ config, lib, ... }:
 {
   options.machine = {
     username = lib.mkOption {
       type = lib.types.str;
+      default = "alice";
       description = "Primary normal user account name.";
     };
 
     userDescription = lib.mkOption {
       type = lib.types.str;
+      default = "Alice";
       description = "Display name / GECOS description for the primary user.";
     };
 
@@ -41,7 +43,14 @@
 
     flakePath = lib.mkOption {
       type = lib.types.str;
+      default = "/home/${config.machine.username}/nixos-config";
       description = "Local filesystem path to this NixOS flake (used by nh).";
     };
+  };
+
+  config = {
+    nixpkgs.hostPlatform = config.machine.system;
+    networking.hostName = config.machine.hostname;
+    system.stateVersion = config.machine.stateVersion;
   };
 }

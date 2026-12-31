@@ -11,7 +11,7 @@ in
   };
 
   flake.modules.nixos.host-tuf-a16 =
-    { config, pkgs, ... }:
+    { pkgs, ... }:
     {
       imports = [
         # --- Shared Host-Agnostic Core Base ---
@@ -32,22 +32,13 @@ in
         m.dev
       ];
 
-      # --- Typed Host Identity ---
+      # --- Typed Host Identity (shared defaults & wiring live in core/_machine-options.nix) ---
       machine = {
-        username = "alice";
-        userDescription = "Alice";
         hostname = "tuf-a16";
-        system = "x86_64-linux";
         stateVersion = "26.11";
-        timeZone = "Asia/Kuala_Lumpur";
-        locale = "en_US.UTF-8";
-        flakePath = "/home/alice/nixos-config";
       };
 
-      # --- Host Identity & CPU-Specific Overrides (Ryzen 7 260 / Zen 4) ---
-      nixpkgs.hostPlatform = config.machine.system;
-      networking.hostName = config.machine.hostname;
-      system.stateVersion = config.machine.stateVersion;
+      # --- CPU-Specific Overrides (Ryzen 7 260 / Zen 4) ---
 
       boot.kernelPackages = pkgs.linuxPackages_cachyos;
       hardware.cpu.amd.updateMicrocode = true;
