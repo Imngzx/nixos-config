@@ -28,7 +28,7 @@
         libsForQt5.qtwayland
 
         # Icon & cursor themes
-        papirus-icon-theme
+        kdePackages.breeze-icons
         bibata-cursors
       ];
     };
