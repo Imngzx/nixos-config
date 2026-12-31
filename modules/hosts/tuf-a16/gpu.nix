@@ -53,9 +53,9 @@
           finegrained = true;
         };
 
-        # Dynamic Boost (+15W: 100W -> 115W) — OPT-IN ONLY per gpu.md!
-        # Keep disabled until D3cold (`suspended`) is verified on your FA608UM.
-        dynamicBoost.enable = false;
+        # Dynamic Boost (+15W: 100W -> 115W) — D3cold verified on FA608UM, and asusd
+        # disables `nvidia-powerd` on battery (`disable_nvidia_powerd_on_battery: true`).
+        dynamicBoost.enable = true;
 
         nvidiaSettings = true;
 
