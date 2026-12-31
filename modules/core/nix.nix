@@ -96,7 +96,7 @@
       environment.systemPackages = [
         pkgs.nvd
         pkgs.nix-output-monitor
-        inputs.iets.packages.${pkgs.stdenv.hostPlatform.system}.default
+        pkgs.iets
       ];
     };
 }
