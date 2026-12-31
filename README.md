@@ -10,13 +10,13 @@ Built as a **standalone system-level NixOS config**, kept completely separate fr
 - **Source Safety Net:** Every generation pins its exact flake source at `/run/current-system/src`.
 - **Kernel & CachyOS Stack:**
   - `chaotic-cx/nyx` (`pkgs.linuxPackages_cachyos` — prebuilt CachyOS kernel with Chaotic-Nyx public binary cache, mainline `asus-armoury` 6.19+ & `sched_ext`).
-  - Declarative CachyOS optimizations in `modules/core/cachyos-optimizations.nix` (`sysctl`, `ntsync`, `zramSwap` zstd, THP, udev I/O & writeback rules, `ananicy-cpp` + `ananicy-rules-cachyos`, `scx_cake`, `journald` 50 MB cap, `tmpfs` `/tmp`, `logind` `UserStopDelaySec=0`).
+  - Declarative CachyOS optimizations in `modules/core/cachyos-optimizations.nix` (synced with upstream `CachyOS-Settings`: `sysctl`, `ntsync`, `zramSwap` zstd + `zswap.enabled=0` + `swappiness=150`, THP shrinker, udev I/O & writeback rules, `ananicy-cpp` + `ananicy-rules-cachyos`, `scx_cake`, `journald` 50 MB cap, `tmpfs` `/tmp`, system/user systemd limits, `logind` `UserStopDelaySec=0`).
 - **DE-less Wayland Desktop (No KDE — Bleeding-Edge Flakes + Cachix):**
   - `greetd` + `noctalia-greeter` + `gnome-keyring` PAM auto-unlock
   - `umbriel` + `xdg-desktop-portal-umbriel` + `noctalia` v5 + **`luciole`** (main file manager & FileChooser)
-  - `neovim` (nightly), `yazi`, `ghostty`, `sonora` (nightly), `zvm`
+  - `neovim` (nightly), `neovide`, `yazi` (with previewers), `ghostty`, `sonora` (nightly), `okular`, `gwenview`, `zvm`
 - **Hardware & Power (`modules/hosts/tuf-a16/`):**
-  - `nvidia-open` (Blackwell) + `cardwire` (eBPF + `bpf` LSM, `battery_auto_switch` + `external_display_auto_switch`) for `D3cold` sleep + S0ix (`s2idle`) suspend fix; `nvidia-powerd` kept opt-in (`false`).
+  - `nvidia-open` (Blackwell) + `cardwire` (eBPF + `bpf` LSM, `battery_auto_switch` + `external_display_auto_switch`) for `D3cold` sleep + S0ix (`s2idle`) suspend fix + Dynamic Boost (`nvidia-powerd` auto-disabled on battery by `asusd`).
   - `power-profiles-daemon` + `asusd` (profile auto-switching disabled in `asusd.ron`, battery limit 80%, `PanelOverdrive: 1`) + `gamemode` 4.2 GHz `cpu-freq-cap` helper.
   - Intel AX210 (`iwlwifi power_save=0`, `iwlmvm power_scheme=1`, NetworkManager `wifi.powersave = false`).
   - `keyd` (mirrors `dian.files` layout + `Fn+F10` touchpad toggle + Copilot key remap) + `fcitx5` (`chinese-addons`, `rime`, `mozc`) + `OpenTabletDriver`.
@@ -75,7 +75,7 @@ modules/
    ```bash
    git clone https://github.com/Imngzx/dian.files.git ~/dian.files
    cd ~/dian.files
-   # Configure .dotter/local.toml (excluding rex, herdr, herdr-app, dolphin), then:
+   # Configure .dotter/local.toml (e.g. desktop, cli, qt, foot, tmux, ghostty), then:
    dotter deploy --dry-run && dotter deploy
    ```
 
