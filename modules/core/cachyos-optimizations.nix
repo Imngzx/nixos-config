@@ -77,6 +77,7 @@
           "w! /sys/kernel/mm/transparent_hugepage/enabled - - - - madvise"
           "w! /sys/kernel/mm/transparent_hugepage/defrag - - - - madvise"
           "w! /sys/kernel/mm/transparent_hugepage/shmem_enabled - - - - advise"
+          "w! /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_none - - - - 409"
           "e /var/lib/systemd/coredump - - - 3d"
         ];
 
