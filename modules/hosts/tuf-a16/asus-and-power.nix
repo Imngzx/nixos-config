@@ -276,50 +276,61 @@
 
       # Expose `/run/current-system/sw/bin/cpu-freq-cap` and symlink at `/usr/local/bin/cpu-freq-cap`
       # so existing `~/.config/gamemode.ini` works unchanged, with NOPASSWD sudoers rule.
-      systemd.tmpfiles.rules = [
-        "L+ /usr/local/bin/cpu-freq-cap - - - - ${cpuFreqCap}/bin/cpu-freq-cap"
-      ];
+      systemd = {
+        tmpfiles.rules = [
+          "L+ /usr/local/bin/cpu-freq-cap - - - - ${cpuFreqCap}/bin/cpu-freq-cap"
+        ];
 
-      # Windows Dynamic Lighting (HID LampArray) leaves the FA608 ITE51368 (0B05:19B6)
-      # I2C-HID keyboard controller out of autonomous/EC mode across reboots, disabling
-      # both asusctl and Fn backlight keys. Send feature report 0x46=1 (70,1) on boot.
-      systemd.services.asus-kbd-autonomous-mode = {
-        description = "Restore ASUS FA608 ITE51368 keyboard controller to autonomous EC mode";
-        after = [ "asusd.service" ];
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = "${pkgs.hidapitester}/bin/hidapitester --vidpid 0B05/19B6 --open --send-feature 70,1";
-        };
-      };
+        services = {
+          # Windows Dynamic Lighting (HID LampArray) leaves the FA608 ITE51368 (0B05:19B6)
+          # I2C-HID keyboard controller out of autonomous/EC mode across reboots, disabling
+          # both asusctl and Fn backlight keys. Send feature report 0x46=1 (70,1) on boot.
+          asus-kbd-autonomous-mode = {
+            description = "Restore ASUS FA608 ITE51368 keyboard controller to autonomous EC mode";
+            after = [ "asusd.service" ];
+            wantedBy = [ "multi-user.target" ];
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+              ExecStart = "${pkgs.hidapitester}/bin/hidapitester --vidpid 0B05/19B6 --open --send-feature 70,1";
+            };
+          };
 
-      # Disable spurious ACPI wakeup triggers (GPU/HDMI GPP0, Ethernet GPP2, USB XHC*)
-      systemd.services.disable-spurious-acpi-wakeup = {
-        description = "Disable spurious ACPI wakeup sources for reliable s2idle suspend";
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = "${disableSpuriousWakeup}";
-        };
-      };
+          # Disable spurious ACPI wakeup triggers (GPU/HDMI GPP0, Ethernet GPP2, USB XHC*)
+          disable-spurious-acpi-wakeup = {
+            description = "Disable spurious ACPI wakeup sources for reliable s2idle suspend";
+            wantedBy = [ "multi-user.target" ];
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+              ExecStart = "${disableSpuriousWakeup}";
+            };
+          };
 
-      # Watch power-profiles-daemon over D-Bus to apply per-profile CPU PPT + boost
-      systemd.services.ppd-power-tuning = {
-        description = "Apply ASUS CPU PPT wattage and boost per power-profiles-daemon profile";
-        after = [ "dbus.service" ];
-        wants = [ "dbus.service" ];
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig = {
-          Type = "simple";
-          ExecStart = "${ppdPowerTuning}";
-          Restart = "on-failure";
-          RestartSec = "3s";
-          NoNewPrivileges = true;
-          PrivateTmp = true;
-          PrivateNetwork = true;
-          ProtectHome = true;
+          # Watch power-profiles-daemon over D-Bus to apply per-profile CPU PPT + boost
+          ppd-power-tuning = {
+            description = "Apply ASUS CPU PPT wattage and boost per power-profiles-daemon profile";
+            after = [ "dbus.service" ];
+            wants = [ "dbus.service" ];
+            wantedBy = [ "multi-user.target" ];
+            serviceConfig = {
+              Type = "simple";
+              ExecStart = "${ppdPowerTuning}";
+              Restart = "on-failure";
+              RestartSec = "3s";
+              NoNewPrivileges = true;
+              PrivateTmp = true;
+              PrivateNetwork = true;
+              ProtectHome = true;
+            };
+          };
+
+          # Allow keyd's f21 touchpad-toggle command to write `/sys/devices/.../inhibited`
+          # without relaxing NoNewPrivileges / RestrictSUIDSGID hardening
+          keyd.serviceConfig = {
+            ProtectKernelTunables = lib.mkForce false;
+            ReadWritePaths = [ "/sys/devices" ];
+          };
         };
       };
 
@@ -355,13 +366,6 @@
         evdev:atkbd:dmi:bvn*:bvr*:bd*:svnASUS:pnTUFGamingA16*:*
          KEYBOARD_KEY_76=f24
       '';
-
-      # Allow keyd's f21 touchpad-toggle command to write `/sys/devices/.../inhibited`
-      # without relaxing NoNewPrivileges / RestrictSUIDSGID hardening
-      systemd.services.keyd.serviceConfig = {
-        ProtectKernelTunables = lib.mkForce false;
-        ReadWritePaths = [ "/sys/devices" ];
-      };
 
       security.sudo.extraRules = [
         {
