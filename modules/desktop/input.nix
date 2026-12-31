@@ -10,7 +10,13 @@
       services.keyd = {
         enable = true;
         keyboards.default = {
-          ids = [ "*" ];
+          ids = [
+            "*"
+            # Exclude non-keyboard USB audio HID devices — keyd 2.6.0 hangs at 100% CPU
+            # in device_grab() on 352f:010e (USB Condenser Microphone), locking grabbed keyboards.
+            "-352f:010e"
+            "-3302:3365"
+          ];
           settings = {
             main = {
               leftalt = "layer(nav)";
