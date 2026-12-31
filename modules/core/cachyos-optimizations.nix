@@ -17,6 +17,9 @@
 
       # --- 1. Kernel Modules, Watchdog Blacklist, Sysctl, Tmpfs & Filesystems ---
       boot = {
+        # Disable Zswap so it never competes with ZRAM (mirrors 30-zram.rules)
+        kernelParams = [ "zswap.enabled=0" ];
+
         kernelModules = [
           "ntsync" # Hardware-level Wine/Proton synchronization primitives
           "tcp_bbr"
@@ -28,10 +31,10 @@
           "wdat_wdt"
         ];
 
-        # Sysctl Tuning (70-cachyos-settings.conf + Gaming/Network)
+        # Sysctl Tuning (70-cachyos-settings.conf + 30-zram.rules + Gaming/Network)
         kernel.sysctl = {
           # VM, ZRAM & writeback
-          "vm.swappiness" = 100;
+          "vm.swappiness" = 150;
           "vm.vfs_cache_pressure" = 50;
           "vm.dirty_ratio" = 10;
           "vm.dirty_background_ratio" = 3;
@@ -74,9 +77,8 @@
       # --- 3. Systemd (THP, Coredump Retention, Timeouts, Limits & Boot Tweaks) ---
       systemd = {
         tmpfiles.rules = [
-          "w! /sys/kernel/mm/transparent_hugepage/enabled - - - - madvise"
+          # Keep CachyOS kernel's THP=always while matching thp.conf & thp-shrinker.conf
           "w! /sys/kernel/mm/transparent_hugepage/defrag - - - - madvise"
-          "w! /sys/kernel/mm/transparent_hugepage/shmem_enabled - - - - advise"
           "w! /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_none - - - - 409"
           "e /var/lib/systemd/coredump - - - 3d"
         ];
@@ -84,6 +86,11 @@
         settings.Manager = {
           DefaultTimeoutStopSec = "10s";
           DefaultLimitNOFILE = "2048:2097152";
+        };
+
+        user.settings.Manager = {
+          DefaultTimeoutStopSec = "10s";
+          DefaultLimitNOFILE = "1024:1048576";
         };
 
         # Prevents systemd from throttling Btrfs subvolume mounts right after switch-root
