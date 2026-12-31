@@ -1,8 +1,5 @@
 # nixos-tuf-a16
 
-> [!WARNING]
-> **Still in alpha mode** — untested on target hardware until the ASUS TUF A16 (`FA608UM`) arrives (`_hardware-configuration.nix` and GPU PCI bus IDs still need first-boot verification).
-
 Modular, bleeding-edge NixOS flake for the **ASUS TUF Gaming A16 (2025) `FA608UM`** (AMD Ryzen 7 260 Zen 4 + Radeon 780M + NVIDIA RTX 5060 Laptop GPU).
 
 Built as a **standalone system-level NixOS config**, kept completely separate from **`~/dian.files`** (which continues to manage user-level dotfiles via `dotter`, excluding `rex`, `herdr`, and `herdr-app`).
