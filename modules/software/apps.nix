@@ -26,6 +26,36 @@
         "image/webp"
         "image/x-icns"
       ];
+      textMimes = [
+        "application/javascript"
+        "application/json"
+        "application/toml"
+        "application/x-shellscript"
+        "application/x-yaml"
+        "text/css"
+        "text/csv"
+        "text/javascript"
+        "text/markdown"
+        "text/plain"
+        "text/rust"
+        "text/x-c++hdr"
+        "text/x-c++src"
+        "text/x-chdr"
+        "text/x-csrc"
+        "text/x-diff"
+        "text/x-go"
+        "text/x-ini"
+        "text/x-log"
+        "text/x-lua"
+        "text/x-makefile"
+        "text/x-markdown"
+        "text/x-nix"
+        "text/x-patch"
+        "text/x-python"
+        "text/x-shellscript"
+        "text/xml"
+        "text/yaml"
+      ];
       videoMimes = [
         "application/x-matroska"
         "video/3gp"
@@ -85,9 +115,11 @@
       xdg.mime.defaultApplications =
         {
           "application/pdf" = "okularApplication_pdf.desktop";
+          "x-scheme-handler/mailto" = "helium.desktop";
         }
         // lib.genAttrs audioMimes (_: "sonora.desktop")
         // lib.genAttrs imageMimes (_: "org.kde.gwenview.desktop")
+        // lib.genAttrs textMimes (_: "neovide.desktop")
         // lib.genAttrs videoMimes (_: "mpv.desktop");
 
       environment.systemPackages = [
