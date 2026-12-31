@@ -213,6 +213,10 @@
       # ASUS Firmware (`asus-armoury` mainline 6.19+) & Hybrid PPD + asusd Power
       # ============================================================================
 
+      # Prevent AMD GPIO 16 (`AMDI0030:00`, IRQ 31 / `pinctrl_amd` IRQ 7) from
+      # immediately waking `s2idle` when plugged into AC + external HDMI.
+      boot.kernelParams = [ "gpiolib_acpi.ignore_wake=AMDI0030:00@16" ];
+
       services = {
         # --- 1. Power Profiles Daemon (owns quiet / balanced / performance + EPP) ---
         # Noctalia, Umbriel, and GameMode talk to PPD over D-Bus.
