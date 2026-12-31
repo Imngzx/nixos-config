@@ -1,9 +1,57 @@
 { inputs, ... }:
 {
   flake.modules.nixos.apps =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     let
       inherit (pkgs.stdenv.hostPlatform) system;
+      audioMimes = [
+        "audio/aac"
+        "audio/mp4"
+        "audio/mpeg"
+        "audio/ogg"
+        "audio/vorbis"
+        "audio/x-flac"
+        "audio/x-mp3"
+        "audio/x-oggflac"
+        "audio/x-vorbis"
+        "audio/x-vorbis+ogg"
+        "audio/x-wav"
+      ];
+      videoMimes = [
+        "application/x-matroska"
+        "video/3gp"
+        "video/3gpp"
+        "video/3gpp2"
+        "video/avi"
+        "video/divx"
+        "video/dv"
+        "video/fli"
+        "video/flv"
+        "video/mp2t"
+        "video/mp4"
+        "video/mp4v-es"
+        "video/mpeg"
+        "video/msvideo"
+        "video/ogg"
+        "video/quicktime"
+        "video/vnd.divx"
+        "video/vnd.mpegurl"
+        "video/vnd.rn-realvideo"
+        "video/webm"
+        "video/x-avi"
+        "video/x-flv"
+        "video/x-m4v"
+        "video/x-matroska"
+        "video/x-mpeg2"
+        "video/x-ms-asf"
+        "video/x-ms-wmv"
+        "video/x-ms-wmx"
+        "video/x-msvideo"
+        "video/x-ogm"
+        "video/x-ogm+ogg"
+        "video/x-theora"
+        "video/x-theora+ogg"
+      ];
     in
     {
       imports = [
@@ -23,6 +71,14 @@
           "--ozone-platform-hint=auto"
         ];
       };
+
+      # System-wide default apps (mirrors dian.files/configs/mimeapps/mimeapps.list)
+      xdg.mime.defaultApplications =
+        {
+          "application/pdf" = "okularApplication_pdf.desktop";
+        }
+        // lib.genAttrs audioMimes (_: "sonora.desktop")
+        // lib.genAttrs videoMimes (_: "mpv.desktop");
 
       environment.systemPackages = [
         # Compatibility alias for dotfiles/keybinds expecting `helium-browser` (Arch/AUR name)
