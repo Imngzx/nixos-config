@@ -38,6 +38,7 @@
 
         # Docs / Typesetting
         tectonic
+        pandoc
 
         # Nix development & formatting
         nixd
