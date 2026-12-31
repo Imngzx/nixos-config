@@ -91,6 +91,7 @@
 
         # Documents
         pkgs.kdePackages.okular
+        pkgs.libreoffice-qt
 
         # Media & streaming
         pkgs.mpv
