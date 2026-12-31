@@ -26,6 +26,7 @@
       environment.systemPackages = with pkgs; [
         # Bleeding-edge editor & file manager
         inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default
+        vim-startuptime
         yazi
 
         # Shell & navigation
