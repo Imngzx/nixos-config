@@ -100,6 +100,9 @@
         # Communication
         pkgs.telegram-desktop
         pkgs.discord
+
+        # System utilities
+        pkgs.qdiskinfo
       ];
     };
 }
