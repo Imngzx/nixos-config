@@ -50,7 +50,7 @@
       xdg.mime = {
         enable = true;
         defaultApplications = {
-          "inode/directory" = "luciole.desktop";
+          "inode/directory" = "dev.noctalia.luciole.desktop";
         };
       };
 
