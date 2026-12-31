@@ -17,6 +17,15 @@
         "audio/x-vorbis+ogg"
         "audio/x-wav"
       ];
+      imageMimes = [
+        "image/avif"
+        "image/bmp"
+        "image/heif"
+        "image/jpeg"
+        "image/png"
+        "image/webp"
+        "image/x-icns"
+      ];
       videoMimes = [
         "application/x-matroska"
         "video/3gp"
@@ -78,6 +87,7 @@
           "application/pdf" = "okularApplication_pdf.desktop";
         }
         // lib.genAttrs audioMimes (_: "sonora.desktop")
+        // lib.genAttrs imageMimes (_: "org.kde.gwenview.desktop")
         // lib.genAttrs videoMimes (_: "mpv.desktop");
 
       environment.systemPackages = [
@@ -89,11 +99,13 @@
         # Bleeding-edge Sonora music client
         inputs.sonora.packages.${system}.default
 
-        # Documents
+        # Documents & editors
+        pkgs.neovide
         pkgs.kdePackages.okular
         pkgs.libreoffice-qt
 
         # Media & streaming
+        pkgs.kdePackages.gwenview
         pkgs.mpv
         pkgs.ffmpeg
         pkgs.obs-studio
