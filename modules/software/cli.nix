@@ -1,7 +1,12 @@
 { inputs, ... }:
 {
   flake.modules.nixos.cli =
-    { pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       # ============================================================================
       # CLI & Dotfile Stack (mirrors dian.files `cli` group + shared/packages.md)
@@ -17,11 +22,12 @@
       programs.starship.enable = true;
 
       # Compatibility symlinks so dian.files/configs/git/config works unmodified on NixOS
-      # (`/usr/bin/gh` and `/usr/lib/git-core/git-credential-libsecret`)
-      systemd.tmpfiles.rules = [
-        "L+ /usr/bin/gh - - - - ${pkgs.gh}/bin/gh"
-        "L+ /usr/lib/git-core/git-credential-libsecret - - - - ${pkgs.gitFull}/bin/git-credential-libsecret"
-      ];
+      # (`/usr/bin/gh` is provided automatically by envfs when enabled; fallback symlink for WSL)
+      systemd.tmpfiles.rules =
+        lib.optional (!config.services.envfs.enable) "L+ /usr/bin/gh - - - - ${pkgs.gh}/bin/gh"
+        ++ [
+          "L+ /usr/lib/git-core/git-credential-libsecret - - - - ${pkgs.gitFull}/bin/git-credential-libsecret"
+        ];
 
       environment.systemPackages = with pkgs; [
         # Bleeding-edge editor & file manager

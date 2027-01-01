@@ -11,6 +11,9 @@
 
     nixos.base = {
       imports = [ ./_machine-options.nix ];
+
+      # Expose PATH binaries under /bin and /usr/bin for scripts with hardcoded shebangs
+      services.envfs.enable = true;
     };
   };
 }
