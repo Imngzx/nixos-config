@@ -16,6 +16,7 @@
           extraCompatPackages = with pkgs; [
             proton-cachyos-bin_x86_64_v3
             proton-ge-bin
+            dwproton-bin
           ];
         };
 
