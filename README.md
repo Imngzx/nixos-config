@@ -16,7 +16,7 @@ Built as a **standalone system-level NixOS config**, kept completely separate fr
   - `umbriel` + `xdg-desktop-portal-umbriel` + `noctalia` v5 + **`luciole`** (main file manager & FileChooser)
   - `neovim` (nightly), `neovide`, `yazi` (with previewers), `ghostty`, `sonora` (nightly), `okular`, `gwenview`, `zvm`
 - **Hardware & Power (`modules/hosts/tuf-a16/`):**
-  - `nvidia-open` (Blackwell) + `cardwire` (eBPF + `bpf` LSM, `battery_auto_switch` + `external_display_auto_switch`) for `D3cold` sleep + S0ix (`s2idle`) suspend fix + Dynamic Boost (`nvidia-powerd` auto-disabled on battery by `asusd`).
+  - `nvidia-open` (Blackwell) + `cardwire` (eBPF + `bpf` LSM, `battery_auto_switch = false` + `external_display_auto_switch`) for `D3cold` sleep + S0ix (`s2idle`) suspend fix + Dynamic Boost (`nvidia-powerd` auto-disabled on battery by `asusd`).
   - `power-profiles-daemon` + `asusd` (profile auto-switching disabled in `asusd.ron`, battery limit 80%, `PanelOverdrive: 1`) + `gamemode` 4.2 GHz `cpu-freq-cap` helper.
   - Intel AX210 (`iwlwifi power_save=0`, `iwlmvm power_scheme=1`, NetworkManager `wifi.powersave = false`).
   - `keyd` (mirrors `dian.files` layout + `Fn+F10` touchpad toggle + Copilot key remap) + `fcitx5` (`chinese-addons`, `rime`, `mozc`) + `OpenTabletDriver`.
@@ -26,7 +26,7 @@ Built as a **standalone system-level NixOS config**, kept completely separate fr
 ```text
 flake.nix                              # Dendritic flake-parts + import-tree entry point & inputs
 modules/
-  flake/                               # flake-parts.flakeModules.modules, systems, formatter
+  flake/                               # flake-parts.flakeModules.modules, systems, formatter, checks
   core/                                # base (`nixos.base`), _machine-options, nix, boot, cachyos-optimizations, networking, security, audio, users
   desktop/                             # flake.modules.nixos.{greeter,umbriel,input,theming,fonts}
   software/                            # flake.modules.nixos.{terminals,cli,apps,gaming,dev}
