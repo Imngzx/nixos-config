@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lix, nixfmt & iets eval
+    name: Lix checks & iets eval
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -43,13 +43,8 @@ jobs:
             iets-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
             iets-${{ runner.os }}-
 
-      - name: Check Nix formatting (nixfmt)
-        run: |
-          mapfile -t nix_files < <(git ls-files '*.nix' ':!:**/_hardware-configuration.nix')
-          nix shell --inputs-from . nixpkgs#nixfmt -c nixfmt --check "${nix_files[@]}"
-
-      - name: Check flake (Lix)
-        run: nix flake check --no-build
+      - name: Run flake checks (nixfmt, statix, deadnix)
+        run: nix flake check
 
       - name: Evaluate all NixOS hosts (iets)
         run: |
