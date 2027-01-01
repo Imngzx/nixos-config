@@ -11,25 +11,30 @@
       boot.kernelParams = [ "pci=realloc=on" ];
 
       # Dedicated Btrfs NOCOW (`+C`) directory for NVIDIA VRAM suspend dumps
-      # (avoids zstd compression + CoW write amplification on s2idle sleep/wake)
-      systemd.tmpfiles.rules = [
-        "d /var/tmp/nvidia-vram 1777 root root -"
-        "h /var/tmp/nvidia-vram - - - - +C"
-      ];
+      # (avoids zstd compression + CoW write amplification on s2idle sleep/wake),
+      # and prevent systemd from freezing Wayland compositor (`umbriel`) before
+      # `nvidia-drm` finishes tearing down display heads on suspend
+      # (fixes `Flip event timeout on head 0/1`).
+      systemd = {
+        tmpfiles.rules = [
+          "d /var/tmp/nvidia-vram 1777 root root -"
+          "h /var/tmp/nvidia-vram - - - - +C"
+        ];
+
+        services = {
+          systemd-suspend.serviceConfig.Environment = [
+            "SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false"
+          ];
+          systemd-suspend-then-hibernate.serviceConfig.Environment = [
+            "SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false"
+          ];
+        };
+      };
 
       # S0ix (`s2idle`) power management for NVIDIA Open 620.x on FA608UM + VRAM dump path
       boot.extraModprobeConfig = ''
         options nvidia NVreg_EnableS0ixPowerManagement=1 NVreg_TemporaryFilePath=/var/tmp/nvidia-vram
       '';
-
-      # Prevent systemd from freezing Wayland compositor (`umbriel`) before `nvidia-drm`
-      # finishes tearing down display heads on suspend (fixes `Flip event timeout on head 0/1`)
-      systemd.services.systemd-suspend.serviceConfig.Environment = [
-        "SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false"
-      ];
-      systemd.services.systemd-suspend-then-hibernate.serviceConfig.Environment = [
-        "SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false"
-      ];
 
       services.xserver.videoDrivers = [
         "amdgpu"
