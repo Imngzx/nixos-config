@@ -14,6 +14,7 @@
         # Give clang lower priority (15 vs gcc's 10) to avoid `bin/cc` & `bin/c++` buildEnv collisions
         gcc
         (lib.setPrio 15 clang)
+        clang-tools
         gnumake
         cmake
         ninja
