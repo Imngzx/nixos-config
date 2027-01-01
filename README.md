@@ -79,7 +79,7 @@ modules/
    dotter deploy --dry-run && dotter deploy
    ```
 
-   Remember to create `configs/umbriel/machines/tuf-a16.toml` and set `profile="balanced"` on AC in `battery-mode.sh`.
+   `configs/umbriel/machines/monolith.toml` already holds this laptop's display layout, and `configs/umbriel/toggle/battery-mode.sh` switches PPD between `performance` (AC) and `power-saver` (battery).
 
 5. **Set hardware GPU MUX to Hybrid (BIOS/NVRAM, one-time):**
 
