@@ -11,7 +11,7 @@
 - **Strict host/module separation (dendritic `flake-parts` + `import-tree`):**
   - Every `.nix` file under `modules/` (except files/dirs prefixed with `_`) is auto-imported as a `flake-parts` module via `import-tree`.
   - `modules/{core,desktop,software}/` MUST stay 100% host-agnostic (no hostname, no GPU bus IDs, no ASUS-only or Wi-Fi-card-only tweaks). Core modules contribute to `nixos.base`; desktop/software modules declare `flake.modules.nixos.<aspect>`.
-  - `modules/hosts/<host>/` owns all machine-specific hardware (`_hardware-configuration.nix`, `hardware.nix`, `gpu.nix`, `asus-and-power.nix`, `wifi.nix`), typed `machine.*` identity, kernel override, and `flake.nixosConfigurations.<host>`.
+  - `modules/hosts/<host>/` owns all machine-specific hardware (`_hardware-configuration.nix`, `hardware.nix`, `gpu.nix`, `asus-firmware.nix`, `power.nix`, `suspend.nix`, `hotkeys.nix`, `wifi.nix`), typed `machine.*` identity, kernel override, and `flake.nixosConfigurations.<host>`.
 
 ## 2. Flake & Binary Cache Rules
 

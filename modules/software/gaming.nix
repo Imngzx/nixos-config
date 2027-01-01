@@ -24,7 +24,7 @@
 
         # GameMode elevates PPD to `performance` over D-Bus during gaming
         # (omit `desiredgov` so it never fights PPD / `amd-pstate-epp` active mode;
-        # host-specific CPU freq hooks live in modules/hosts/<host>/asus-and-power.nix)
+        # host-specific CPU freq hooks live in modules/hosts/<host>/power.nix)
         gamemode = {
           enable = true;
           enableRenice = true;
