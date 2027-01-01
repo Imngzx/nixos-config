@@ -29,20 +29,24 @@
       # XDG Desktop Portals (Umbriel portal + Luciole FileChooser + GTK fallback)
       xdg.portal = {
         enable = true;
+        xdgOpenUsePortal = true;
         extraPortals = [
           umbrielPortal
           luciolePkg
           pkgs.xdg-desktop-portal-gtk
         ];
-        config.umbriel = {
-          default = [
-            "umbriel"
-            "gtk"
-          ];
-          "org.freedesktop.impl.portal.FileChooser" = [
-            "luciole"
-            "gtk"
-          ];
+        config = {
+          common.default = [ "gtk" ];
+          umbriel = {
+            default = [
+              "umbriel"
+              "gtk"
+            ];
+            "org.freedesktop.impl.portal.FileChooser" = [
+              "luciole"
+              "gtk"
+            ];
+          };
         };
       };
 
