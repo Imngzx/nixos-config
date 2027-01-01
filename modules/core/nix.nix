@@ -17,8 +17,13 @@
       # --- Use Lix (modern, faster community Nix implementation) ---
       nix = {
         package = pkgs.lixPackageSets.stable.lix;
+        channel.enable = false;
+        registry.nixpkgs.flake = inputs.nixpkgs;
 
         settings = {
+          flake-registry = "";
+          nix-path = [ "nixpkgs=flake:nixpkgs" ];
+          use-xdg-base-directories = true;
           experimental-features = [
             "nix-command"
             "flakes"
@@ -53,6 +58,8 @@
       '';
 
       programs = {
+        nano.enable = false;
+
         # --- Modern NixOS CLI Helper (`nh os switch`, `nh clean`) ---
         nh = {
           enable = true;
@@ -92,6 +99,13 @@
           enable = true;
           nix-direnv.enable = true;
         };
+      };
+
+      # Drop unused local HTML / NixOS manual / dev docs
+      documentation = {
+        doc.enable = false;
+        nixos.enable = false;
+        dev.enable = false;
       };
 
       environment.systemPackages = [
