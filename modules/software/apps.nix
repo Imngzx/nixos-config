@@ -112,15 +112,14 @@
       };
 
       # System-wide default apps (mirrors dian.files/configs/mimeapps/mimeapps.list)
-      xdg.mime.defaultApplications =
-        {
-          "application/pdf" = "okularApplication_pdf.desktop";
-          "x-scheme-handler/mailto" = "helium.desktop";
-        }
-        // lib.genAttrs audioMimes (_: "sonora.desktop")
-        // lib.genAttrs imageMimes (_: "org.kde.gwenview.desktop")
-        // lib.genAttrs textMimes (_: "neovide.desktop")
-        // lib.genAttrs videoMimes (_: "mpv.desktop");
+      xdg.mime.defaultApplications = {
+        "application/pdf" = "okularApplication_pdf.desktop";
+        "x-scheme-handler/mailto" = "helium.desktop";
+      }
+      // lib.genAttrs audioMimes (_: "sonora.desktop")
+      // lib.genAttrs imageMimes (_: "org.kde.gwenview.desktop")
+      // lib.genAttrs textMimes (_: "neovide.desktop")
+      // lib.genAttrs videoMimes (_: "mpv.desktop");
 
       environment.systemPackages = [
         # Compatibility alias for dotfiles/keybinds expecting `helium-browser` (Arch/AUR name)
