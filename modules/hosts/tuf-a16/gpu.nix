@@ -10,9 +10,16 @@
       # can sleep in D3cold on battery.
       boot.kernelParams = [ "pci=realloc=on" ];
 
+      # Dedicated Btrfs NOCOW (`+C`) directory for NVIDIA VRAM suspend dumps
+      # (avoids zstd compression + CoW write amplification on s2idle sleep/wake)
+      systemd.tmpfiles.rules = [
+        "d /var/tmp/nvidia-vram 1777 root root -"
+        "h /var/tmp/nvidia-vram - - - - +C"
+      ];
+
       # S0ix (`s2idle`) power management for NVIDIA Open 620.x on FA608UM + VRAM dump path
       boot.extraModprobeConfig = ''
-        options nvidia NVreg_EnableS0ixPowerManagement=1 NVreg_TemporaryFilePath=/var/tmp
+        options nvidia NVreg_EnableS0ixPowerManagement=1 NVreg_TemporaryFilePath=/var/tmp/nvidia-vram
       '';
 
       # Prevent systemd from freezing Wayland compositor (`umbriel`) before `nvidia-drm`
