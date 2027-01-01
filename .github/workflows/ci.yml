@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lix, nixfmt & iets eval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lix
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf -L https://install.lix.systems/lix | \
+            sh -s -- install --no-confirm \
+              --extra-conf "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
+          echo "/nix/var/nix/profiles/default/bin" >> "$GITHUB_PATH"
+
+      - name: Cache iets eval cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/iets
+          key: iets-${{ runner.os }}-${{ hashFiles('flake.lock', '**/*.nix') }}
+          restore-keys: |
+            iets-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
+            iets-${{ runner.os }}-
+
+      - name: Check Nix formatting (nixfmt)
+        run: |
+          mapfile -t nix_files < <(git ls-files '*.nix' ':!:**/_hardware-configuration.nix')
+          nix shell --inputs-from . nixpkgs#nixfmt -c nixfmt --check "${nix_files[@]}"
+
+      - name: Check flake (Lix)
+        run: nix flake check --no-build
+
+      - name: Evaluate all NixOS hosts (iets)
+        run: |
+          nix shell --inputs-from . nixpkgs#iets -c bash -euo pipefail -c '
+            for host in tuf-a16 vm wsl; do
+              echo "==> Evaluating $host"
+              iets eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath"
+            done
+          '
