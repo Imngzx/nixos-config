@@ -4,7 +4,10 @@
     {
       security = {
         rtkit.enable = true;
-        polkit.enable = true;
+        polkit = {
+          enable = true;
+          enablePkexecWrapper = true;
+        };
         sudo.wheelNeedsPassword = true;
 
         # Auto-unlock gnome-keyring on greetd and TTY login (per shared/greeter-and-keyring.md)
