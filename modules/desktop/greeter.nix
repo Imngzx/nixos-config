@@ -1,7 +1,12 @@
 { inputs, ... }:
 {
   flake.modules.nixos.greeter =
-    { pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [
         inputs.noctalia-greeter.nixosModules.default
@@ -26,9 +31,16 @@
       };
 
       # Ensure the greeter user can access DRM/render nodes
-      users.users.greeter.extraGroups = [
-        "video"
-        "render"
-      ];
+      users.users = lib.mkIf config.services.displayManager.noctalia-greeter.enable {
+        greeter.extraGroups = [
+          "video"
+          "render"
+        ];
+      };
+
+      # Boot-menu TTY rescue entry if a bleeding-edge compositor/greeter/GPU update breaks login
+      specialisation.tty.configuration = {
+        services.displayManager.noctalia-greeter.enable = lib.mkForce false;
+      };
     };
 }
