@@ -29,6 +29,7 @@
 
         # Icon & cursor themes
         kdePackages.breeze-icons
+        adwaita-icon-theme
         bibata-cursors
       ];
     };
