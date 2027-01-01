@@ -31,9 +31,9 @@
 
       # Single source of truth for ASUS CPU PPT limits & per-policy boost (serialized via flock).
       #   - Gaming active (`/run/ppd-power-tuning-gaming`): 40W PL1 / 50W peak, boost on
-      #   - `power-saver`:  20W PL1 / 40W peak (PL2/PL3), boost off
+      #   - `power-saver`:  15W PL1 / 35W peak (firmware floor), boost off
       #   - `balanced`:     40W PL1 / 60W peak (PL2/PL3), boost on
-      #   - `performance`:  50W PL1 / 70W peak (PL2/PL3), boost on (PPD sets EPP performance)
+      #   - `performance`:  60W PL1 / 75W sPPT / 80W fPPT, boost on (PPD sets EPP performance)
       ppdApplyPower = pkgs.writeShellScript "ppd-apply-power" ''
         set -euo pipefail
 
@@ -89,13 +89,13 @@
           local_mode=$("$PPCTL" get 2>/dev/null || true)
           case "$local_mode" in
             power-saver)
-              pl1=20; pl2=40; pl3=40; boost=0
+              pl1=15; pl2=35; pl3=35; boost=0
               ;;
             balanced)
               pl1=40; pl2=60; pl3=60; boost=1
               ;;
             performance)
-              pl1=50; pl2=70; pl3=70; boost=1
+              pl1=60; pl2=75; pl3=80; boost=1
               ;;
             *)
               exit 1
