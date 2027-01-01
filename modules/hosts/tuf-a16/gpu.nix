@@ -80,11 +80,14 @@
       };
 
       # --- Cardwire (OGC eBPF + BPF LSM hybrid GPU manager; replaces supergfxctl) ---
-      # Requires `lsm=...,bpf` in boot.kernelParams (configured automatically by cardwired)
+      # Requires `lsm=...,bpf` in boot.kernelParams (configured automatically by cardwired).
+      # Keep `battery_auto_switch = false` so `wlroots`/`umbriel` always sees `/dev/dri/card1`
+      # at startup — otherwise booting on battery blocks `card1` and mid-session HDMI hotplug
+      # requires logout/login. RTX 5060 still sleeps in D3cold in Hybrid mode.
       services.cardwired = {
         enable = true;
         settings = {
-          battery_auto_switch = true;
+          battery_auto_switch = false;
           battery_auto_switch_mode = "hybrid";
           external_display_auto_switch = true;
         };
