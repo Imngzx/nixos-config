@@ -28,6 +28,7 @@ in
         m.terminals
         m.cli
         m.apps
+        m.media
         m.gaming
         m.dev
       ];
