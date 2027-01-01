@@ -68,7 +68,6 @@
         ntfs3g
         ps_mem
         nmap
-        cava
       ];
     };
 }
