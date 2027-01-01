@@ -134,10 +134,14 @@
           done
         }
 
+        NVIDIA_SMI="/run/current-system/sw/bin/nvidia-smi"
+        NVIDIA_PM="/sys/bus/pci/devices/0000:01:00.0/power/runtime_status"
+
         case "''${1:-}" in
           battery)
             ${pkgs.coreutils}/bin/rm -f "$GAMING_FLAG"
             if [[ -w "$ARMOURY/ppt_pl1_spl/current_value" ]]; then
+              reset_max_freq
               ${ppdApplyPower} || true
             else
               set_max_freq 3000000
@@ -147,11 +151,18 @@
             : > "$GAMING_FLAG"
             set_max_freq 4200000
             ${ppdApplyPower} || true
+            if [[ -x "$NVIDIA_SMI" ]]; then
+              "$NVIDIA_SMI" -lgc 0,2400 >/dev/null 2>&1 || true
+            fi
             ;;
           reset)
             ${pkgs.coreutils}/bin/rm -f "$GAMING_FLAG"
             reset_max_freq
             ${ppdApplyPower} || true
+            # Only reset GPU clock cap if RTX 5060 is awake (avoid waking D3cold on battery)
+            if [[ -x "$NVIDIA_SMI" && -r "$NVIDIA_PM" && "$(< "$NVIDIA_PM")" == "active" ]]; then
+              "$NVIDIA_SMI" -rgc >/dev/null 2>&1 || true
+            fi
             ;;
           *)
             echo "Usage: $0 {battery|cap|gaming|reset}" >&2
