@@ -73,6 +73,7 @@
             openssl
             curl
             glib
+            libsecret
             libxcrypt-legacy
             libx11
             libxcursor
