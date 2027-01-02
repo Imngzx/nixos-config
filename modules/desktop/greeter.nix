@@ -14,7 +14,6 @@
 
       # ============================================================================
       # Display Manager: greetd + noctalia-greeter (DE-less Wayland login)
-      # Matches shared/greeter-and-keyring.md
       # ============================================================================
 
       services.accounts-daemon.enable = true;

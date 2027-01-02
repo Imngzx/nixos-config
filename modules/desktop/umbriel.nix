@@ -86,6 +86,7 @@
         pollenPkgs.pollen-desktop
         pollenPkgs.pollen-settings
         pollenPkgs.pollen-greeter # Lock screen
+        pollenPkgs.pollen-calc
         pollenPkgs.luciole
         pkgs.libnotify
         pkgs.brightnessctl

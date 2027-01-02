@@ -22,7 +22,7 @@
 
 ## 3. Intentional Choices (Do Not Undo Unless Asked)
 
-- **Pollen Wayland stack (no KDE Plasma DE):** `greetd` + `noctalia-greeter` (login), `pollen` (`umbriel`, `xdg-desktop-portal-umbriel`, `pollen-desktop`, `pollen-settings`, `pollen-greeter` lock screen, `pollen-session`, and `luciole` as default file manager and `FileChooser` portal backend).
+- **Pollen Wayland stack (no KDE Plasma DE):** `greetd` + `noctalia-greeter` (login), `pollen` (`umbriel`, `xdg-desktop-portal-umbriel`, `pollen-desktop`, `pollen-settings`, `pollen-greeter` lock screen, `pollen-calc`, `pollen-session`, and `luciole` as default file manager and `FileChooser` portal backend).
 - **Excluded packages:** Do NOT add `rex`, `herdr`, `herdr-app`, `dolphin`, or `firefox` (Helium Browser is used instead; Okular and Gwenview are the only standalone KDE apps).
 - **CachyOS stack:** `pkgs.linuxPackages_cachyos` + `nvidiaPackages.cachyos` (`open = true`) + `ananicy-rules-cachyos_git` + `proton-cachyos-bin_x86_64_v3` via `chaotic-cx/nyx`, paired with `services.scx-loader` (`scx_cake`) and `modules/core/cachyos-optimizations.nix`.
 - **Hybrid GPU (`tuf-a16`):** `D3cold` is verified on real hardware and `hardware.nvidia.dynamicBoost.enable = true` is enabled (`asusd` keeps `disable_nvidia_powerd_on_battery: true`); `services.cardwired.enable = true` owns the `lsm=...,bpf` kernel param (do not duplicate `lsm=` in `boot.nix`). Keep the NVIDIA `s2idle` suspend fixes in `gpu.nix` (`NVreg_EnableS0ixPowerManagement=1`, `NVreg_TemporaryFilePath=/var/tmp/nvidia-vram` with Btrfs `+C` NOCOW, and `SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false` on `systemd-suspend` / `systemd-suspend-then-hibernate`) to prevent `nv_drm_atomic_commit` flip timeouts on sleep.
