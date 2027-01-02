@@ -17,12 +17,12 @@
 
 - **No `nixConfig` in `flake.nix`.** Configure binary caches exclusively in `modules/core/nix.nix` via `nix.settings.extra-substituters` / `extra-trusted-public-keys` (Chaotic-Nyx appends `https://nyx-cache.chaotic.cx/` via its own NixOS module).
 - **Keep `nixpkgs.url` on `https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz`.**
-- **Never add `inputs.nixpkgs.follows = "nixpkgs"` to Cachix-backed flakes** (`chaotic`, `umbriel`, `xdg-desktop-portal-umbriel`, `noctalia`, `noctalia-greeter`, `luciole`, `neovim-nightly-overlay`, `sonora`). Doing so changes derivation hashes and forces local compilation.
-- **Keep all `noctalia-dev` repos on their `/cachix` branch** and install `neovim-nightly-overlay` via `packages.<system>.default` (not `overlays.default`) for guaranteed cache hits.
+- **Never add `inputs.nixpkgs.follows = "nixpkgs"` to Cachix-backed flakes** (`chaotic`, `noctalia-greeter`, `neovim-nightly-overlay`, `sonora`). Doing so changes derivation hashes and forces local compilation. (`pollen` is built locally and uses `inputs.nixpkgs.follows = "nixpkgs"` per upstream docs.)
+- **Keep `noctalia-greeter` on its `/cachix` branch** and install `neovim-nightly-overlay` via `packages.<system>.default` (not `overlays.default`) for guaranteed cache hits.
 
 ## 3. Intentional Choices (Do Not Undo Unless Asked)
 
-- **DE-less Wayland stack (no KDE Plasma DE):** `greetd` + `noctalia-greeter`, `umbriel`, `xdg-desktop-portal-umbriel`, `noctalia` v5, and `luciole` (both default file manager and `FileChooser` portal backend).
+- **Pollen Wayland stack (no KDE Plasma DE):** `greetd` + `noctalia-greeter` (login), `pollen` (`umbriel`, `xdg-desktop-portal-umbriel`, `pollen-desktop`, `pollen-settings`, `pollen-greeter` lock screen, `pollen-session`, and `luciole` as default file manager and `FileChooser` portal backend).
 - **Excluded packages:** Do NOT add `rex`, `herdr`, `herdr-app`, `dolphin`, or `firefox` (Helium Browser is used instead; Okular and Gwenview are the only standalone KDE apps).
 - **CachyOS stack:** `pkgs.linuxPackages_cachyos` + `nvidiaPackages.cachyos` (`open = true`) + `ananicy-rules-cachyos_git` + `proton-cachyos-bin_x86_64_v3` via `chaotic-cx/nyx`, paired with `services.scx-loader` (`scx_cake`) and `modules/core/cachyos-optimizations.nix`.
 - **Hybrid GPU (`tuf-a16`):** `D3cold` is verified on real hardware and `hardware.nvidia.dynamicBoost.enable = true` is enabled (`asusd` keeps `disable_nvidia_powerd_on_battery: true`); `services.cardwired.enable = true` owns the `lsm=...,bpf` kernel param (do not duplicate `lsm=` in `boot.nix`). Keep the NVIDIA `s2idle` suspend fixes in `gpu.nix` (`NVreg_EnableS0ixPowerManagement=1`, `NVreg_TemporaryFilePath=/var/tmp/nvidia-vram` with Btrfs `+C` NOCOW, and `SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false` on `systemd-suspend` / `systemd-suspend-then-hibernate`) to prevent `nv_drm_atomic_commit` flip timeouts on sleep.
