@@ -30,6 +30,9 @@
           ];
           auto-optimise-store = true;
           warn-dirty = false;
+          # Cap concurrent local builds (e.g. Pollen C++23) to prevent OOM on 16 GiB RAM
+          max-jobs = 2;
+          cores = 8;
           trusted-users = [
             "root"
             "@wheel"
