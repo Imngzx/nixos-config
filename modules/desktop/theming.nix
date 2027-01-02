@@ -9,7 +9,7 @@
 
       environment.sessionVariables = {
         QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
-        XCURSOR_THEME = "Bibata-Modern-Ice";
+        XCURSOR_THEME = "Bibata-Modern-Classic";
         XCURSOR_SIZE = "24";
       };
 
