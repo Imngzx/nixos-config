@@ -1,5 +1,5 @@
 {
-  description = "Dendritic modular NixOS configuration for ASUS TUF Gaming A16 (FA608UM) — CachyOS kernel + Umbriel + Noctalia v5";
+  description = "Dendritic modular NixOS configuration for ASUS TUF Gaming A16 (FA608UM) — CachyOS kernel + Pollen (Umbriel + Pollen Desktop + Luciole)";
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
@@ -12,12 +12,14 @@
     # --- Chaotic-Nyx (CachyOS kernel + public binary cache) ---
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
-    # --- Noctalia / Umbriel DE-less Wayland Stack (NO nixpkgs.follows for Cachix hits) ---
-    umbriel.url = "github:noctalia-dev/umbriel/cachix";
-    xdg-desktop-portal-umbriel.url = "github:noctalia-dev/xdg-desktop-portal-umbriel/cachix";
-    noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    # --- Pollen Wayland Desktop (Umbriel + Portal + Pollen Desktop + Settings + Lock Screen + Luciole) ---
+    pollen = {
+      url = "github:noctalia-dev/pollen";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # --- Login Greeter (kept on Cachix until pollen-login has a NixOS module; NO nixpkgs.follows) ---
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
-    luciole.url = "github:noctalia-dev/luciole/cachix";
 
     # --- Bleeding-Edge Apps (NO nixpkgs.follows where upstream Cachix is used) ---
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";

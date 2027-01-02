@@ -26,8 +26,8 @@
         pinentryPackage = pkgs.pinentry-gnome3;
       };
 
-      # Authentication prompts are handled by Noctalia v5's built-in polkit agent
-      # (`[shell].polkit_agent = true` in ~/dian.files/configs/noctalia/settings.toml).
+      # Authentication prompts are handled by Pollen's polkit agent
+      # (`pollen-polkit.service` from `pollen-session` / `pollen-desktop`).
 
       environment.systemPackages = [
         pkgs.libsecret

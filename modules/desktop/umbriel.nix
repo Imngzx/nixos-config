@@ -4,35 +4,36 @@
     { pkgs, ... }:
     let
       inherit (pkgs.stdenv.hostPlatform) system;
-      umbrielPortal = inputs.xdg-desktop-portal-umbriel.packages.${system}.default;
-      noctaliaPkg = inputs.noctalia.packages.${system}.default;
-      luciolePkg = inputs.luciole.packages.${system}.default;
+      pollenPkgs = inputs.pollen.packages.${system};
     in
     {
-      imports = [
-        inputs.umbriel.nixosModules.default
-      ];
-
       # ============================================================================
-      # DE-less Umbriel Wayland Stack:
-      #   - Umbriel compositor (bleeding-edge cachix branch)
-      #   - Noctalia v5 shell
+      # Pollen Wayland Desktop Stack (uses NixOS unstable's built-in programs.umbriel):
+      #   - Umbriel compositor + xdg-desktop-portal-umbriel
+      #   - Pollen Desktop + Pollen Settings + Pollen Session (systemd user units)
+      #   - Pollen Greeter (lock screen; greetd + noctalia-greeter handles login)
       #   - Luciole Wayland file manager / FileChooser
-      #   - xdg-desktop-portal-umbriel + GTK fallback
       # ============================================================================
 
       programs.umbriel = {
         enable = true;
-        portalPackage = umbrielPortal;
+        package = pollenPkgs.umbriel;
+        portalPackage = pollenPkgs.xdg-desktop-portal-umbriel;
       };
 
-      # XDG Desktop Portals (Umbriel portal + Luciole FileChooser + GTK fallback)
+      # Register the Pollen Wayland session and its systemd user services
+      services.displayManager.sessionPackages = [ pollenPkgs.pollen-session ];
+      systemd.packages = [ pollenPkgs.pollen-session ];
+
+      # XDG Desktop Portals (Pollen session portals + Umbriel + Luciole FileChooser + GTK fallback)
       xdg.portal = {
         enable = true;
         xdgOpenUsePortal = true;
+        configPackages = [ pollenPkgs.pollen-session ];
         extraPortals = [
-          umbrielPortal
-          luciolePkg
+          pollenPkgs.xdg-desktop-portal-umbriel
+          pollenPkgs.pollen-desktop
+          pollenPkgs.luciole
           pkgs.xdg-desktop-portal-gtk
         ];
         config = {
@@ -45,6 +46,10 @@
             "org.freedesktop.impl.portal.FileChooser" = [
               "luciole"
               "gtk"
+            ];
+            "org.freedesktop.impl.portal.Settings" = [
+              "gtk"
+              "pollen"
             ];
           };
         };
@@ -65,10 +70,10 @@
         tumbler.enable = true;
       };
 
-      # DDC/CI external monitor brightness support for Noctalia (`enable_ddcutil = true`)
+      # DDC/CI external monitor brightness support for Pollen (`enable_ddcutil = true`)
       hardware.i2c.enable = true;
 
-      # D-Bus & Wayland helpers expected in a DE-less session
+      # D-Bus & Wayland helpers expected in a Wayland session
       programs.dconf.enable = true;
 
       # Native Wayland for all Chromium / Electron apps
@@ -77,8 +82,11 @@
       };
 
       environment.systemPackages = [
-        noctaliaPkg
-        luciolePkg
+        pollenPkgs.pollen-session
+        pollenPkgs.pollen-desktop
+        pollenPkgs.pollen-settings
+        pollenPkgs.pollen-greeter # Lock screen
+        pollenPkgs.luciole
         pkgs.libnotify
         pkgs.brightnessctl
         pkgs.ddcutil
