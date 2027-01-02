@@ -306,11 +306,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798895554,
-        "narHash": "sha256-rfehPGKk7DHBPQVfu7VgkOMUvQzSZ8MU9QejJcrjOkY=",
+        "lastModified": 1798897718,
+        "narHash": "sha256-zQXcmaRzKF8KN1Ulw9CQx7cwly4xAvAofWkbk25+qcQ=",
         "owner": "noctalia-dev",
         "repo": "pollen",
-        "rev": "f96fc7d29a07708fdc62c6d8f6aeaf4f64712132",
+        "rev": "24c0d6087a8298dc419b9663f985fc6f788f5329",
         "type": "github"
       },
       "original": {
@@ -361,11 +361,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798840452,
-        "narHash": "sha256-tzhpHcK3dAnIca2VzHnLWlPNppDCZ6pjMy5PhgAxGEI=",
+        "lastModified": 1798885811,
+        "narHash": "sha256-3XzKeDr90AKJ86Di8Nrib+abycNQf1FxoIDylGOLbTY=",
         "owner": "sonorahq",
         "repo": "sonora",
-        "rev": "b3be59cc0867aff55de946bbf7fc4ccda428a977",
+        "rev": "0532cf63c7bc227e71927235452d3069d6b6663f",
         "type": "github"
       },
       "original": {
