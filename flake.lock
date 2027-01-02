@@ -285,19 +285,6 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1798133650,
-        "narHash": "sha256-ejmD5mC0S2N2E7mJDaY4AW9CZSJ1CThjysHPc/swVrg=",
-        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1151249.cdaea047fcab/nixexprs.tar.zst"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
-      }
-    },
-    "nixpkgs_5": {
-      "locked": {
         "lastModified": 1790822859,
         "narHash": "sha256-69xHQhAeMAD2wDXO7T2pcOZIF9Sga2W+JkmY2a11Ops=",
         "owner": "NixOS",
@@ -312,25 +299,6 @@
         "type": "github"
       }
     },
-    "noctalia-greeter": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_4"
-      },
-      "locked": {
-        "lastModified": 1798345914,
-        "narHash": "sha256-x781SYrYsYcHHNUC5mR31okEQ8IfvwZAs3BrYD3U3t4=",
-        "owner": "noctalia-dev",
-        "repo": "noctalia-greeter",
-        "rev": "a04fae5435fa98f2cb6404e63593801ad0d37026",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "ref": "cachix",
-        "repo": "noctalia-greeter",
-        "type": "github"
-      }
-    },
     "pollen": {
       "inputs": {
         "nixpkgs": [
@@ -338,11 +306,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798886811,
-        "narHash": "sha256-74I+rShAzZJwYzcQip2mo6XAMWErjAT7x2dE57gwX3o=",
+        "lastModified": 1798895554,
+        "narHash": "sha256-rfehPGKk7DHBPQVfu7VgkOMUvQzSZ8MU9QejJcrjOkY=",
         "owner": "noctalia-dev",
         "repo": "pollen",
-        "rev": "f1a916e90c9be99b5a7838459b579bb82b872f8b",
+        "rev": "f96fc7d29a07708fdc62c6d8f6aeaf4f64712132",
         "type": "github"
       },
       "original": {
@@ -361,7 +329,6 @@
         "nix-index-database": "nix-index-database",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_3",
-        "noctalia-greeter": "noctalia-greeter",
         "pollen": "pollen",
         "sonora": "sonora"
       }
@@ -390,7 +357,7 @@
     "sonora": {
       "inputs": {
         "crane": "crane",
-        "nixpkgs": "nixpkgs_5",
+        "nixpkgs": "nixpkgs_4",
         "rust-overlay": "rust-overlay"
       },
       "locked": {

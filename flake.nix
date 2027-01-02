@@ -12,14 +12,11 @@
     # --- Chaotic-Nyx (CachyOS kernel + public binary cache) ---
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
-    # --- Pollen Wayland Desktop (Umbriel + Portal + Desktop + Settings + Lock Screen + Calc + Luciole) ---
+    # --- Pollen Wayland Desktop (Umbriel + Portal + Desktop + Settings + Login/Lock + Calc + Luciole) ---
     pollen = {
       url = "github:noctalia-dev/pollen";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # --- Login Greeter (kept on Cachix while pollen-login handoff SIGABRT is fixed upstream; NO nixpkgs.follows) ---
-    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
 
     # --- Bleeding-Edge Apps (NO nixpkgs.follows where upstream Cachix is used) ---
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";

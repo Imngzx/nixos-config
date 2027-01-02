@@ -10,9 +10,8 @@
         };
         sudo.wheelNeedsPassword = true;
 
-        # Auto-unlock gnome-keyring on greetd and TTY login (per shared/greeter-and-keyring.md)
+        # Auto-unlock gnome-keyring on TTY login (pollen-login handles graphical login via keyring = "gnome")
         pam.services = {
-          greetd.enableGnomeKeyring = true;
           login.enableGnomeKeyring = true;
         };
       };

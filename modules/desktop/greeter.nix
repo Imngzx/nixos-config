@@ -4,34 +4,27 @@
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     {
       imports = [
-        inputs.noctalia-greeter.nixosModules.default
+        inputs.pollen.nixosModules.pollen-login
       ];
 
       # ============================================================================
-      # Display Manager: greetd + noctalia-greeter (DE-less Wayland login)
+      # Display Manager: Pollen Login (native Umbriel + pollen-greeter Wayland login)
       # ============================================================================
 
       services.accounts-daemon.enable = true;
 
-      services.displayManager.noctalia-greeter = {
+      services.displayManager.pollen-login = {
         enable = true;
-        settings = {
-          cursor = {
-            size = 24;
-            path = "${pkgs.bibata-cursors}/share/icons";
-          };
-          keyboard.layout = "us";
-        };
+        keyring = "gnome";
       };
 
-      # Ensure the greeter user can access DRM/render nodes
-      users.users = lib.mkIf config.services.displayManager.noctalia-greeter.enable {
-        greeter.extraGroups = [
+      # Ensure the greeter account can access DRM/render nodes
+      users.users = lib.mkIf config.services.displayManager.pollen-login.enable {
+        pollen-greeter.extraGroups = [
           "video"
           "render"
         ];
@@ -39,7 +32,7 @@
 
       # Boot-menu TTY rescue entry if a bleeding-edge compositor/greeter/GPU update breaks login
       specialisation.tty.configuration = {
-        services.displayManager.noctalia-greeter.enable = lib.mkForce false;
+        services.displayManager.pollen-login.enable = lib.mkForce false;
       };
     };
 }
